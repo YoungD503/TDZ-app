@@ -102,6 +102,40 @@
   .side .foot .links { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; }
   .side .foot a { color: var(--side-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .side .foot a:hover { color: #fff; }
+  .nav { justify-content: flex-start; gap: 12px; white-space: nowrap; }
+  .nav .ni { flex: none; opacity: .85; }
+  .nav.on .ni, .nav:hover .ni { opacity: 1; }
+  .nav .nl { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .side .brand { position: relative; white-space: nowrap; }
+  .side .brand .nl { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .side-pin { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 0; background: none; color: var(--side-ink); display: grid; place-items: center; cursor: pointer; }
+  .side-pin:hover { background: var(--side-hover); color: #fff; }
+  .side-pin:focus-visible { outline: 2px solid #2F6FE4; outline-offset: 1px; }
+  .side .foot .avatar { display: none; }
+  @media (min-width: 961px) {
+    .shell { transition: grid-template-columns .2s ease; }
+    .side { width: 248px; transition: width .2s ease, box-shadow .2s ease; z-index: 40; }
+    .shell.mini { grid-template-columns: 68px 1fr; }
+    .shell.mini .side { width: 68px; overflow-x: hidden; }
+    .shell.mini .side .nl, .shell.mini .side .pill, .shell.mini .side .foot > b, .shell.mini .side .foot > .muted, .shell.mini .side .foot .links { opacity: 0; transition: opacity .12s; }
+    .shell.mini .side .group { padding: 10px 12px 6px; }
+    .shell.mini .side .group::before { content: ""; display: block; height: 1px; background: rgba(255, 255, 255, .08); margin: 0 2px; }
+    .shell.mini .side .group .nl { position: absolute; }
+    .shell.mini .side .brand { padding-left: 6px; padding-right: 0; }
+    .shell.mini .side-pin { position: absolute; left: 6px; top: 4px; width: 32px; opacity: 0; }
+    .shell.mini .side .foot { padding-left: 4px; padding-right: 4px; }
+    .shell.mini .side .foot .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--side-hover); color: #fff; font: 600 12px var(--font); margin-bottom: 2px; }
+    .shell.mini .side:not(.rest):hover, .shell.mini .side:focus-within { width: 248px; box-shadow: 12px 0 32px rgba(0, 0, 0, .28); transition-delay: .12s; }
+    .shell.mini .side:not(.rest):hover .nl, .shell.mini .side:not(.rest):hover .pill, .shell.mini .side:not(.rest):hover .foot > b, .shell.mini .side:not(.rest):hover .foot > .muted, .shell.mini .side:not(.rest):hover .foot .links,
+    .shell.mini .side:focus-within .nl, .shell.mini .side:focus-within .pill, .shell.mini .side:focus-within .foot > b, .shell.mini .side:focus-within .foot > .muted, .shell.mini .side:focus-within .foot .links { opacity: 1; transition-delay: .18s; }
+    .shell.mini .side:not(.rest):hover .group .nl, .shell.mini .side:focus-within .group .nl { position: static; }
+    .shell.mini .side:not(.rest):hover .group::before, .shell.mini .side:focus-within .group::before { display: none; }
+    .shell.mini .side:not(.rest):hover .side-pin, .shell.mini .side:focus-within .side-pin { position: static; opacity: 1; }
+    .shell.mini .side:not(.rest):hover .foot .avatar, .shell.mini .side:focus-within .foot .avatar { display: none; }
+    .shell.mini .side:not(.rest):hover .brand, .shell.mini .side:focus-within .brand { padding-left: 10px; }
+  }
+  @media (max-width: 960px) { .side-pin { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .shell, .side, .shell .side * { transition: none !important; } }
   main { padding: 28px 32px 48px; min-width: 0; max-width: 1480px; width: 100%; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
   .top h2 { margin: 0; font: 600 26px/1.15 var(--display); letter-spacing: -.015em; }
@@ -787,6 +821,81 @@
   .mk-bar:hover .b1, .mk-bar:focus .b1 { fill: var(--brand-hover); }
   .mk-bar:focus { outline: none; }
   .mk-bar:focus-visible rect:first-child { stroke: var(--brand-line); stroke-width: 2; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hm-range { margin: -6px 0 12px; }
+  .hm-kpis { margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .hm-kpis .kpi .v.m { font-size: clamp(22px, 2.1vw, 30px); white-space: nowrap; }
+  .hm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  button.hm-kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  button.hm-kpi:hover { border-color: var(--line-strong); }
+  button.hm-kpi:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .hm-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .hm-col { display: grid; gap: 12px; min-width: 0; }
+  .hm-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+  .hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+  .hm-card { min-width: 0; position: relative; }
+  .hm-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .hm-h h3 { margin: 0; }
+  .hm-card .btn.ghost { background: transparent; border-color: transparent; color: var(--brand-text); padding-left: 8px; padding-right: 8px; }
+  .hm-card .btn.ghost:hover { background: var(--brand-soft); }
+  .hm-foot { margin: 10px 0 0; }
+  .hm-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: -4px 0 8px; }
+  .hl { display: inline-flex; align-items: center; gap: 6px; }
+  .hl-cur, .hl-prev { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--brand); flex: none; }
+  .hl-prev { border-top: 2px dashed var(--faint); }
+  .hc-wrap { position: relative; width: 100%; outline: none; touch-action: pan-y; }
+  .hc-wrap:focus-visible { box-shadow: 0 0 0 2px var(--brand-line); border-radius: 8px; }
+  .hc { display: block; overflow: visible; }
+  .hc-grid { stroke: var(--line); stroke-width: 1; }
+  .hc-y, .hc-x { fill: var(--muted); font-size: 11px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+  .hc-line { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .hc-prev { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .hc-cross { stroke: var(--line-strong); stroke-width: 1; }
+  .hc-dot { fill: var(--brand); stroke: var(--panel); stroke-width: 2; }
+  .hc-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--raised); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow); font-size: 13px; min-width: 150px; max-width: 260px; }
+  .hc-tt { font-weight: 600; margin-bottom: 4px; text-transform: capitalize; }
+  .hc-tr { display: flex; align-items: center; gap: 6px; }
+  .hc-tr span { flex: 1; color: var(--muted); }
+  .hc-tr b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .hm-ins { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .hm-ins li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .hm-ins li:last-child { border-bottom: 0; }
+  .hm-txt { flex: 1; min-width: 0; }
+  .hm-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+  .hm-ins .lv-bad .hm-dot { background: var(--danger); }
+  .hm-ins .lv-warn .hm-dot { background: var(--sand); }
+  .hm-ins .lv-good .hm-dot { background: var(--brand); }
+  .hm-ok { margin: 0; color: var(--muted); }
+  .hm-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hm-st { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; gap: 2px; }
+  .hm-st b { font: 600 22px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+  .hm-st span { font-size: 13px; color: var(--muted); }
+  .hm-st.st-warn { border-left: 3px solid var(--sand); }
+  .hm-st.st-info { border-left: 3px solid var(--brand); }
+  .hm-st.st-bad { border-left: 3px solid var(--danger); }
+  .hm-st.st-good { border-left: 3px solid var(--line-strong); }
+  .hm-list li { gap: 10px; }
+  .hm-list li > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .hm-when { text-align: right; white-space: nowrap; font-size: 13px; }
+  .hmap { display: grid; gap: 3px; }
+  .hmap-row { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .hmap-dl, .hmap-hl { font-size: 11px; color: var(--muted); }
+  .hmap-hl { white-space: nowrap; overflow: visible; }
+  .hmap-c { display: block; height: 22px; border-radius: 4px; background: var(--brand); outline: none; }
+  .hmap-c.s0 { background: var(--line); }
+  .hmap-c.s1 { opacity: .18; } .hmap-c.s2 { opacity: .36; } .hmap-c.s3 { opacity: .56; } .hmap-c.s4 { opacity: .78; } .hmap-c.s5 { opacity: 1; }
+  .hmap-c:not(.s0):hover { box-shadow: 0 0 0 2px var(--ink) inset; }
+  .hmap-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .hmap-scale { display: inline-flex; align-items: center; gap: 3px; }
+  .hmap-scale .hmap-c { width: 14px; height: 10px; border-radius: 2px; }
+  .hmap-scale .muted { margin: 0 4px; }
+  @media (max-width: 1000px) { .hm-row { display: flex; flex-direction: column; } .hm-col { display: contents; } .hm-attn { order: -1; } }
+  @media (max-width: 700px) {
+    .hm-pair { grid-template-columns: minmax(0, 1fr); }
+    .hm-kpis { grid-template-columns: 1fr 1fr; }
+    .hmap-row { grid-template-columns: 28px repeat(12, minmax(0, 1fr)); gap: 2px; }
+    .hmap-c { height: 18px; }
+  }
   .mk-h2 { font-size: 17px; margin: 22px 0 10px; }
   .cm-edit [hidden], .mk-body [hidden] { display: none !important; }
   .ag-note { margin-bottom: 12px; }
@@ -1355,22 +1464,48 @@ async function logout() {
 
 /* ============================ Estructura ============================ */
 
+const NAV_ICONS = {
+  inicio: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  leads: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+  subscribers: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  products: '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  sales: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  shipping: '<path d="M2 6h12v10H2zM14 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  inventory: '<path d="M3 8h18v12H3zM2 4h20v4H2zM10 12h4"/>',
+  pos: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  finance: '<path d="M12 3v18M17 7c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 9.5 2.6 9.5 7.4 0 2-2 3.3-5 3.3-2.4 0-4.2-.7-5-2.2"/>',
+  marketing: '<path d="M3 10v4l13 5V5zM16 9a3 3 0 0 1 0 6M6 15l1.5 5h3L9 16"/>',
+  integrations: '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
+  users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  audit: '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+};
+const navIcon = id => '<svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (NAV_ICONS[id] || '<circle cx="12" cy="12" r="3"/>') + '</svg>';
+const SIDE_KEY = 'nx_side_mini';
+const sideMini = () => { try { return localStorage.getItem(SIDE_KEY) === '1'; } catch (e) { return false; } };
+
+
 function renderShell() {
   const b = S.boot;
-  const item = m => `<button class="nav ${m.soon ? 'soon' : ''}" data-view="${m.id}">
-      <span>${esc(m.label)}</span>${m.soon ? '<span class="pill">Fase ' + m.phase + '</span>' : ''}</button>`;
+  const item = m => `<button class="nav ${m.soon ? 'soon' : ''}" data-view="${m.id}" data-tip="${esc(m.label)}">
+      ${navIcon(m.id)}<span class="nl">${esc(m.label)}</span>${m.soon ? '<span class="pill">Fase ' + m.phase + '</span>' : ''}</button>`;
+  const initials = String(b.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   const main = b.menu.filter(m => m.group !== 'admin').map(item).join('');
   const admin = b.menu.filter(m => m.group === 'admin').map(item).join('');
   app().innerHTML = `
     <div class="mobilebar"><button id="menuBtn" aria-label="Abrir menú" aria-expanded="false">${ICONS.menu}</button><b>${esc(b.tenant.name)}</b></div>
     <div class="scrim" id="scrim"></div>
     ${can('leads:write') ? `<button class="fab" id="fab" aria-label="Acciones rápidas" aria-expanded="false">${ICONS.plus}</button>` : ''}
-    <div class="shell">
-      <aside class="side" id="side">
-        <div class="brand"><span class="logo">Nx</span><span>${esc(b.tenant.name)}</span></div>
+    <div class="shell ${sideMini() ? 'mini' : ''}" id="shell">
+      <aside class="side" id="side" aria-label="Menú principal">
+        <div class="brand"><span class="logo">Nx</span><span class="nl">${esc(b.tenant.name)}</span>
+          <button type="button" class="side-pin" id="sidePin"></button></div>
         ${main}
-        ${admin ? '<div class="group">Administración</div>' + admin : ''}
+        ${admin ? '<div class="group"><span class="nl">Administración</span></div>' + admin : ''}
         <div class="foot">
+          <span class="avatar" aria-hidden="true">${esc(initials)}</span>
           <b>${esc(b.user.name)}</b><span class="muted">${esc(b.user.role_label)}</span>
           <div class="links"><a id="themeLink" class="theme-btn"></a><a id="pwdLink">Contraseña</a><a id="outLink">Salir</a></div>
         </div>
@@ -1383,6 +1518,16 @@ function renderShell() {
     go(n.dataset.view);
   }));
   $('#menuBtn').onclick = () => setDrawer(!$('#side').classList.contains('open'));
+  paintSidePin();
+  $('#sidePin').onclick = () => {
+    const mini = !$('#shell').classList.contains('mini');
+    $('#shell').classList.toggle('mini', mini);
+    try { localStorage.setItem(SIDE_KEY, mini ? '1' : '0'); } catch (e) {}
+    paintSidePin();
+    if (mini) { $('#side').classList.add('rest'); $('#sidePin').blur(); }
+    window.dispatchEvent(new Event('resize'));
+  };
+  $('#side').addEventListener('mouseleave', () => $('#side').classList.remove('rest'));
   $('#scrim').onclick = () => setDrawer(false);
   if ($('#fab')) $('#fab').onclick = () => fabMenu();
   paintThemeLink();
@@ -1390,6 +1535,15 @@ function renderShell() {
   $('#pwdLink').onclick = () => renderPasswordChange(false);
   $('#outLink').onclick = logout;
   go(b.menu.some(m => m.id === S.view) ? S.view : b.menu.some(m => m.id === 'inicio') ? 'inicio' : (b.menu[0] || {}).id || 'inicio');
+}
+
+function paintSidePin() {
+  const mini = $('#shell').classList.contains('mini');
+  const pin = $('#sidePin');
+  pin.setAttribute('aria-label', mini ? 'Fijar el menú abierto' : 'Contraer el menú');
+  pin.title = mini ? 'Fijar el menú abierto' : 'Contraer el menú';
+  pin.setAttribute('aria-pressed', String(!mini));
+  pin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>' + (mini ? '<path d="m13 10 2 2-2 2"/>' : '<path d="m16 10-2 2 2 2"/>') + '</svg>';
 }
 
 function setDrawer(open) {
@@ -1484,45 +1638,236 @@ function pageHeader(title, actions) {
 
 /* ============================ Inicio ============================ */
 
+const HOME = { days: 30, metric: 'revenue', data: null, ro: null };
+
 async function viewHome() {
   const main = $('#main');
-  main.innerHTML = pageHeader('Hola, ' + S.boot.user.name.split(' ')[0]) + '<div class="muted">Cargando indicadores…</div>';
-  try { await apiFresh('apiDashboard', [], d => { if (S.view === 'inicio') drawHome(d); }); }
-  catch (e) { main.innerHTML = pageHeader('Inicio') + '<div class="card empty">' + esc(e.message) + '</div>'; return; }
+  main.innerHTML = pageHeader('Hola, ' + S.boot.user.name.split(' ')[0], homePeriod()) + '<div class="muted">Cargando tu resumen…</div>';
+  bindHomePeriod();
+  try { await apiFresh('apiDashboard', [{ days: HOME.days }], d => { if (S.view === 'inicio') drawHome(d); }); }
+  catch (e) { main.innerHTML = pageHeader('Inicio', homePeriod()) + '<div class="card empty">' + esc(e.message) + '</div>'; bindHomePeriod(); return; }
   setTimeout(prefetch, 400);
 }
 
+function homePeriod() {
+  return `<div class="mk-period" role="group" aria-label="Periodo">${[7, 30, 90].map(n => `<button type="button" class="btn sm ${HOME.days === n ? 'primary' : ''}" data-hdays="${n}" aria-pressed="${HOME.days === n}">${n} días</button>`).join('')}</div>`;
+}
+function bindHomePeriod() {
+  $('#main').querySelectorAll('[data-hdays]').forEach(b => b.onclick = () => { HOME.days = Number(b.dataset.hdays); viewHome(); });
+}
+
+const homeDay = (s, opts) => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('es', opts || { day: 'numeric', month: 'short' }); };
+
 function drawHome(d) {
+  HOME.data = d;
   const main = $('#main');
-  const kpi = (l, v) => `<div class="card pad kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
-  const phases = [
-    ['Base de datos, usuarios y permisos', true], ['CRM, prospectos e integraciones', true],
-    ['Inventario por movimientos', true], ['Punto de venta, caja y recibos', true],
-    ['Finanzas, facturación electrónica y envíos', true], ['Avisos y prospectos automáticos', true], ['Marketing: panorama, campañas, cupones y citas', false],
-  ];
-  main.innerHTML = pageHeader('Hola, ' + S.boot.user.name.split(' ')[0]) + `
-    <div class="grid kpis">
-      ${kpi('Clientes activos', d.customers)}${kpi('Prospectos', d.prospects)}
-      ${kpi('Productos', d.products)}${kpi('Servicios', d.services)}${d.subscribers !== null && d.subscribers !== undefined ? kpi('Suscriptores activos', d.subscribers) : kpi('Usuarios', d.users)}
+  const fm = v => fmtMoney(v, d.currency);
+  const intf = v => Number(v || 0).toLocaleString('en-US');
+  const delta = (a, b, inverse) => {
+    if (!b) return a ? '<span class="mk-d muted">sin datos antes</span>' : '<span class="mk-d muted">sin cambio</span>';
+    const p = Math.round((a - b) / b * 100);
+    if (!p) return '<span class="mk-d muted">igual que antes</span>';
+    const good = inverse ? p < 0 : p > 0;
+    return `<span class="mk-d ${good ? 'up' : 'down'}" aria-label="${p > 0 ? 'subió' : 'bajó'} ${Math.abs(p)}%">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>`;
+  };
+  const tile = (label, value, sub, view) => `<${view ? 'button type="button" data-go="' + view + '"' : 'div'} class="card pad kpi mk-kpi hm-kpi"><div class="l">${label}</div><div class="v m">${value}</div><div class="mk-sub">${sub || ''}</div></${view ? 'button' : 'div'}>`;
+  const card = (title, body, cls, action) => `<section class="card pad hm-card ${cls || ''}"><div class="hm-h"><h3>${title}</h3>${action || ''}</div>${body}</section>`;
+  const more = (view, text) => can(permOf(view)) ? `<button type="button" class="btn sm ghost" data-go="${view}">${text || 'Ver todo'}</button>` : '';
+  const sl = d.sales, k = sl && sl.kpi, pv = sl && sl.prev;
+
+  const tiles = [
+    sl ? tile('Ventas', fm(k.revenue), delta(k.revenue, pv.revenue), 'sales') : '',
+    sl ? tile('Pedidos', intf(k.orders), delta(k.orders, pv.orders), 'sales') : '',
+    sl ? tile('Ticket promedio', fm(k.avg), delta(k.avg, pv.avg)) : '',
+    sl ? tile('Clientes nuevos', intf(d.first_buyers), delta(d.first_buyers, d.first_buyers_prev) + ' <span class="muted">primera compra</span>', can('customers:read') ? 'customers' : '')
+      : (can('customers:read') ? tile('Clientes activos', intf(d.counts.customers), '', 'customers') : ''),
+    d.pipeline ? tile('Prospectos nuevos', intf(d.leads), delta(d.leads, d.leads_prev), 'leads') : '',
+    d.receivable ? tile('Por cobrar', fm(d.receivable.amount), d.receivable.count ? '<span class="muted">' + intf(d.receivable.count) + (d.receivable.count === 1 ? ' venta' : ' ventas') + '</span>' : '<span class="muted">al día</span>', 'sales') : '',
+    !sl && d.agenda ? tile('Citas hoy', intf(d.agenda.today), d.agenda.pending ? '<span class="muted">' + d.agenda.pending + ' por confirmar</span>' : '', 'agenda') : '',
+  ].filter(Boolean).join('');
+
+  const chartCard = sl ? card('Ventas del periodo',
+    `<div class="hm-legend" id="hmLegend"></div><div class="hc-wrap" id="hmChart" tabindex="0" role="img"></div><p class="muted sm hm-foot" id="hmFoot"></p>`,
+    'hm-main', `<div class="mk-period" role="group" aria-label="Qué mostrar"><button type="button" class="btn sm ${HOME.metric === 'revenue' ? 'primary' : ''}" data-metric="revenue" aria-pressed="${HOME.metric === 'revenue'}">Monto</button><button type="button" class="btn sm ${HOME.metric === 'orders' ? 'primary' : ''}" data-metric="orders" aria-pressed="${HOME.metric === 'orders'}">Pedidos</button></div>`) : '';
+
+  const LV = { bad: 'Urgente', warn: 'Pendiente', good: 'Bien' };
+  const attention = card('Para atender', d.insights.length
+    ? `<ul class="hm-ins">${d.insights.map(i => `<li class="lv-${i.level}"><span class="hm-dot" aria-hidden="true"></span><span class="sr">${LV[i.level]}: </span><span class="hm-txt">${esc(i.text)}</span>${i.view && can(permOf(i.view)) ? `<button type="button" class="btn sm ghost" data-go="${esc(i.view)}">Abrir</button>` : ''}</li>`).join('')}</ul>`
+    : '<p class="hm-ok">Todo en orden. No hay pendientes por ahora.</p>', 'hm-attn');
+
+  const bars = (rows, val, fmt, label, empty) => {
+    if (!rows || !rows.length || !rows.some(r => val(r) > 0)) return `<p class="muted" style="margin:0">${empty || 'Sin datos en este periodo.'}</p>`;
+    const max = Math.max.apply(null, rows.map(val)) || 1;
+    return `<ul class="mk-bars" aria-label="${esc(label)}">${rows.map(r => `<li><div class="mk-bl"><span>${esc(r.name)}</span><b>${fmt(val(r), r)}</b></div>
+      <div class="mk-track"><span style="width:${val(r) ? Math.max(2, Math.round(val(r) / max * 100)) : 0}%"></span></div></li>`).join('')}</ul>`;
+  };
+
+  const channels = sl ? card('Ventas por canal', bars(sl.by_source, r => r.revenue, (v, r) => fm(v) + ' <span class="muted">· ' + r.orders + '</span>', 'Ventas por canal', 'Aún no hay ventas en este periodo.')) : '';
+  const top = sl ? card('Lo más vendido', bars(sl.top, r => r.revenue, (v, r) => fm(v) + ' <span class="muted">· ' + qtyFmt(r.qty) + ' u.</span>', 'Productos más vendidos', 'Aún no hay ventas en este periodo.'), '', more('products', 'Productos')) : '';
+  const pipe = d.pipeline ? card('Embudo de prospectos', bars(d.pipeline.map(p => ({ name: p.label, count: p.count, value: p.value })), r => r.count,
+    (v, r) => intf(v) + (r.value ? ' <span class="muted">· ' + fm(r.value) + '</span>' : ''), 'Prospectos por etapa', 'No tienes prospectos abiertos.') +
+    '<p class="muted sm hm-foot">Ganados: solo los de este periodo.</p>', '', more('leads')) : '';
+
+  const heat = sl && d.heat ? card('Cuándo vendes más', homeHeat(d.heat), 'hm-main') : '';
+
+  const SH = [['Por preparar', ['preparar', 'empacado'], 'warn'], ['En camino', ['guia', 'enviado', 'en_camino', 'en_reparto'], 'info'], ['Con problema', ['fallido'], 'bad']];
+  const ship = d.shipping ? card('Envíos', `<div class="hm-status">${SH.map(s => { const n = s[1].reduce((a, x) => a + (d.shipping.by_status[x] || 0), 0);
+    return `<div class="hm-st ${n ? 'st-' + s[2] : ''}"><b>${intf(n)}</b><span>${s[0]}</span></div>`; }).join('')}<div class="hm-st st-good"><b>${intf(d.shipping.delivered)}</b><span>Entregados</span></div></div>`, '', more('shipping')) : '';
+
+  const dayName = s => s === d.today ? 'Hoy' : s === homeAddDay(d.today, 1) ? 'Mañana' : homeDay(s, { weekday: 'short', day: 'numeric', month: 'short' });
+  const agenda = d.agenda ? card('Próximas citas', d.agenda.next.length
+    ? `<ul class="list hm-list">${d.agenda.next.map(a => `<li><span>${esc(a.service || 'Cita')}<br><span class="muted">${esc(a.customer || '')}</span></span><span class="hm-when"><b>${esc(dayName(a.day))}</b> ${esc(a.time)}${a.status === 'pendiente' ? '<br><span class="tag pendiente">Por confirmar</span>' : ''}</span></li>`).join('')}</ul>`
+    : '<p class="muted" style="margin:0">No tienes citas próximas.</p>', '', more('agenda', 'Agenda')) : '';
+
+  const stock = d.stock && (d.stock.low || d.stock.out) ? card('Reponer inventario',
+    `<ul class="list hm-list">${d.stock.items.map(i => `<li><span>${esc(i.name)}${i.sku ? ' <span class="muted">' + esc(i.sku) + '</span>' : ''}</span><span><b class="qty ${i.level}">${qtyFmt(i.qty)}</b>${i.min_stock ? ' <span class="muted">/ mín. ' + qtyFmt(i.min_stock) + '</span>' : ''}</span></li>`).join('')}</ul>`, '', more('inventory', 'Inventario')) : '';
+
+  const recent = can('customers:read') ? card('Clientes recientes', d.recent_customers.length ? '<ul class="list hm-list">' + d.recent_customers.map(c =>
+    `<li><span>${esc(c.name)}<br><span class="muted">${esc(c.email || c.phone || '')}</span></span><span class="tag ${esc(c.status)}">${esc(c.status)}</span></li>`).join('') + '</ul>'
+    : '<p class="muted" style="margin:0">Aún no hay clientes.</p>', '', more('customers')) : '';
+  const act = d.activity.length ? card('Actividad reciente', '<ul class="list hm-list">' + d.activity.map(a =>
+    `<li><span>${esc(actionLabel(a.action))} · ${esc(entityLabel(a.entity))}<br><span class="muted">${esc(a.user_email)}</span></span><span class="muted hm-when">${fmtDate(a.created_at)}</span></li>`).join('') + '</ul>', '', more('audit')) : '';
+
+  const sideCol = [attention, agenda, ship, stock].filter(Boolean);
+  const pair = [channels, top].filter(Boolean);
+  main.innerHTML = pageHeader('Hola, ' + S.boot.user.name.split(' ')[0], homePeriod()) + `
+    <p class="muted sm hm-range">${esc(homeDay(d.start, { day: 'numeric', month: 'long' }))} a ${esc(homeDay(d.end, { day: 'numeric', month: 'long' }))} · comparado con los ${d.days} días anteriores</p>
+    <div class="mk-kpis hm-kpis">${tiles}</div>
+    <div class="hm-row">
+      <div class="hm-col">${chartCard}${heat}${pair.length ? '<div class="hm-pair">' + pair.join('') + '</div>' : ''}</div>
+      <div class="hm-col">${sideCol.join('')}</div>
     </div>
-    ${d.stock && (d.stock.low || d.stock.out) ? `<div class="card pad stock-alert">
-      <div class="sa-head"><h3>Reponer inventario</h3><button class="btn sm" id="homeInv">Abrir inventario</button></div>
-      <p class="muted" style="margin:0 0 8px">${d.stock.out ? '<b class="neg">' + d.stock.out + ' agotado(s)</b>' : ''}${d.stock.out && d.stock.low ? ' y ' : ''}${d.stock.low ? '<b class="warn">' + d.stock.low + ' bajo el mínimo</b>' : ''}</p>
-      <ul class="list">${d.stock.items.map(i => `<li><span>${esc(i.name)}${i.sku ? ' <span class="muted">' + esc(i.sku) + '</span>' : ''}</span><span><b class="qty ${i.level}">${qtyFmt(i.qty)}</b>${i.min_stock ? ' <span class="muted">/ mín. ' + qtyFmt(i.min_stock) + '</span>' : ''}</span></li>`).join('')}</ul>
-    </div>` : ''}
-    <div class="grid two">
-      <div class="card pad"><h3>Clientes recientes</h3>
-        ${d.recentCustomers.length ? '<ul class="list">' + d.recentCustomers.map(c =>
-          `<li><span>${esc(c.name)}<br><span class="muted">${esc(c.email || c.phone || '')}</span></span><span class="tag ${esc(c.status)}">${esc(c.status)}</span></li>`).join('') + '</ul>'
-          : '<div class="muted">Aún no hay clientes.</div>'}
-      </div>
-      <div class="card pad"><h3>${d.activity.length ? 'Actividad reciente' : 'Hoja de ruta'}</h3>
-        ${d.activity.length ? '<ul class="list">' + d.activity.map(a =>
-          `<li><span>${esc(actionLabel(a.action))} · ${esc(entityLabel(a.entity))}<br><span class="muted">${esc(a.user_email)}</span></span><span class="muted">${fmtDate(a.created_at)}</span></li>`).join('') + '</ul>'
-          : phases.map((p, i) => `<div class="phase"><span class="dot ${p[1] ? 'done' : ''}"></span>Fase ${i + 1}: ${p[0]}</div>`).join('')}
-      </div>
-    </div>`;
-  if ($('#homeInv')) $('#homeInv').onclick = () => { S.invFilter = { level: '', location: '', q: '' }; go('inventory'); };
+    <div class="hm-three">${[pipe, recent, act].filter(Boolean).join('')}</div>`;
+  bindHomePeriod();
+  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  main.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => {
+    HOME.metric = b.dataset.metric;
+    main.querySelectorAll('[data-metric]').forEach(x => { const on = x.dataset.metric === HOME.metric; x.classList.toggle('primary', on); x.setAttribute('aria-pressed', on); });
+    homeRenderChart();
+  });
+  bindHeat();
+  if (sl) {
+    homeRenderChart();
+    if (HOME.ro) HOME.ro.disconnect();
+    if (window.ResizeObserver) {
+      let lastW = 0;
+      HOME.ro = new ResizeObserver(() => { const el = $('#hmChart'); if (!el || S.view !== 'inicio') { HOME.ro.disconnect(); return; } if (Math.abs(el.clientWidth - lastW) > 4) { lastW = el.clientWidth; homeRenderChart(); } });
+      HOME.ro.observe($('#hmChart'));
+    }
+  }
+}
+
+function permOf(view) {
+  const m = (S.boot.menu || []).find(x => x.id === view);
+  return m ? m.perm : 'dashboard:read';
+}
+const homeAddDay = (s, n) => { const x = new Date(s + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+
+function homeRenderChart() {
+  const d = HOME.data, el = $('#hmChart');
+  if (!d || !d.sales || !el) return;
+  const isRev = HOME.metric === 'revenue';
+  const fm = v => isRev ? fmtMoney(v, d.currency) : Number(v || 0).toLocaleString('en-US') + (v === 1 ? ' pedido' : ' pedidos');
+  const short = v => {
+    if (!isRev) return Number(v).toLocaleString('en-US');
+    const a = Math.abs(v);
+    return a >= 1e6 ? '$' + Math.round(v / 1e5) / 10 + 'M' : a >= 1e3 ? '$' + Math.round(v / 100) / 10 + 'k' : '$' + Math.round(v);
+  };
+  const rows = d.sales.daily, prevRows = isRev ? d.sales.prev_daily : null;
+  const val = r => Number(isRev ? r.revenue : r.orders) || 0;
+  const n = rows.length;
+  const W = Math.max(280, el.clientWidth || 600), mobile = W < 480;
+  const H = mobile ? 190 : 240, padL = mobile ? 40 : 52, padR = 10, top = 12, bottom = 26;
+  const all = rows.map(val).concat(prevRows ? prevRows.map(r => Number(r.revenue) || 0) : []);
+  const max = niceMax(Math.max.apply(null, all) * 1.08);
+  const cw = W - padL - padR, ch = H - top - bottom;
+  const X = i => padL + (n === 1 ? cw / 2 : i / (n - 1) * cw);
+  const Y = v => top + ch - v / max * ch;
+  const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+  const cur = rows.map(val), prv = prevRows ? prevRows.map(r => Number(r.revenue) || 0) : null;
+  const ticks = [0, .25, .5, .75, 1].map(f => max * f);
+  const nx = mobile ? 3 : (n <= 7 ? n : 5);
+  const xi = []; for (let j = 0; j < nx; j++) xi.push(Math.round(j * (n - 1) / Math.max(1, nx - 1)));
+  const total = cur.reduce((a, b) => a + b, 0);
+  const grad = 'hmGrad' + HOME.metric;
+  el.innerHTML = `<svg class="hc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <defs><linearGradient id="${grad}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".28"></stop><stop offset="1" stop-color="var(--brand)" stop-opacity="0"></stop></linearGradient></defs>
+    ${ticks.map(v => `<line class="hc-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"></line><text class="hc-y" x="${padL - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(short(v))}</text>`).join('')}
+    ${xi.map((i, j) => `<text class="hc-x" x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="${j === 0 && nx > 1 ? 'start' : j === xi.length - 1 && nx > 1 ? 'end' : 'middle'}">${esc(homeDay(rows[i].date))}</text>`).join('')}
+    ${prv ? `<path class="hc-prev" d="${path(prv)}"></path>` : ''}
+    ${total ? `<path d="${path(cur)} L${X(n - 1).toFixed(1)} ${Y(0)} L${X(0).toFixed(1)} ${Y(0)} Z" fill="url(#${grad})"></path>` : ''}
+    <path class="hc-line" d="${path(cur)}"></path>
+    <line class="hc-cross" id="hcCross" x1="0" x2="0" y1="${top}" y2="${top + ch}" visibility="hidden"></line>
+    <circle class="hc-dot" id="hcDot" r="5" cx="0" cy="0" visibility="hidden"></circle>
+  </svg><div class="hc-tip" id="hcTip" hidden></div>`;
+  el.setAttribute('aria-label', (isRev ? 'Ventas' : 'Pedidos') + ' por día, del ' + homeDay(rows[0].date) + ' al ' + homeDay(rows[n - 1].date) + '. Total: ' + fm(total));
+  $('#hmLegend').innerHTML = `<span class="hl"><i class="hl-cur"></i>${isRev ? 'Este periodo' : 'Pedidos por día'}</span>${prv ? '<span class="hl"><i class="hl-prev"></i>Periodo anterior</span>' : ''}`;
+  const bestI = cur.indexOf(Math.max.apply(null, cur));
+  $('#hmFoot').innerHTML = total ? `Total: <b>${esc(fm(total))}</b> · Mejor día: <b>${esc(homeDay(rows[bestI].date, { weekday: 'long', day: 'numeric', month: 'short' }))}</b> (${esc(fm(cur[bestI]))})` : 'Sin ventas en este periodo.';
+  const svg = el.querySelector('svg'), tip = $('#hcTip'), cross = $('#hcCross'), dot = $('#hcDot');
+  const show = i => {
+    i = Math.max(0, Math.min(n - 1, i)); HOME.ci = i;
+    const x = X(i), y = Y(cur[i]);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<div class="hc-tt">${esc(homeDay(rows[i].date, { weekday: 'long', day: 'numeric', month: 'short' }))}</div>
+      <div class="hc-tr"><i class="hl-cur"></i><span>${isRev ? 'Ventas' : 'Pedidos'}</span><b>${esc(fm(cur[i]))}</b></div>
+      ${isRev ? `<div class="hc-tr"><span class="muted">Pedidos</span><b>${esc(String(rows[i].orders || 0))}</b></div>` : ''}
+      ${prv ? `<div class="hc-tr"><i class="hl-prev"></i><span>${esc(homeDay(prevRows[i].date))}</span><b>${esc(fm(prv[i]))}</b></div>` : ''}`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14; if (left + tw > W) left = x - tw - 14; if (left < 0) left = 0;
+    let topPx = y - th / 2; topPx = Math.max(0, Math.min(H - th, topPx));
+    tip.style.left = left + 'px'; tip.style.top = topPx + 'px';
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+  const idxAt = ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width); return n === 1 ? 0 : Math.round((px - padL) / cw * (n - 1)); };
+  svg.addEventListener('pointermove', ev => show(idxAt(ev)));
+  svg.addEventListener('pointerdown', ev => show(idxAt(ev)));
+  svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hide(); });
+  el.onkeydown = ev => {
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((HOME.ci === undefined ? n - 1 : HOME.ci) + (ev.key === 'ArrowLeft' ? -1 : 1)); }
+    else if (ev.key === 'Escape') hide();
+  };
+  el.onblur = hide;
+}
+
+function homeHeat(h) {
+  if (!h.total) return '<p class="muted" style="margin:0">Cuando registres ventas verás aquí qué días y a qué horas vendes más.</p>';
+  const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], LONG = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const max = Math.max.apply(null, h.grid.map(r => Math.max.apply(null, r))) || 1;
+  const hr = b => (b * 2) + ':00';
+  const step = v => v ? Math.min(5, Math.ceil(v / max * 5)) : 0;
+  let best = [0, 0]; h.grid.forEach((r, i) => r.forEach((v, j) => { if (v > h.grid[best[0]][best[1]]) best = [i, j]; }));
+  const lab = (i, j) => `${LONG[i]} de ${hr(j)} a ${hr(j + 1 === 12 ? 0 : j + 1)}`;
+  return `<div class="hmap" role="table" aria-label="Pedidos por día de la semana y hora">
+    <div class="hmap-row hmap-head" role="row"><span role="columnheader"></span>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(j => `<span role="columnheader" class="hmap-hl">${j % 3 === 0 ? hr(j) : ''}</span>`).join('')}</div>
+    ${h.grid.map((r, i) => `<div class="hmap-row" role="row"><span role="rowheader" class="hmap-dl">${DAYS[i]}</span>${r.map((v, j) => `<span role="cell" class="hmap-c s${step(v)}" tabindex="-1" data-tip="${esc(lab(i, j))}: ${v} ${v === 1 ? 'pedido' : 'pedidos'}" aria-label="${esc(lab(i, j))}: ${v}"></span>`).join('')}</div>`).join('')}
+  </div>
+  <div class="hmap-foot"><span class="muted sm">Más pedidos: <b>${esc(lab(best[0], best[1]))}</b></span><span class="hmap-scale" aria-hidden="true"><span class="muted sm">Menos</span>${[0, 1, 2, 3, 4, 5].map(s => `<i class="hmap-c s${s}"></i>`).join('')}<span class="muted sm">Más</span></span></div>
+  <div class="hc-tip" id="hmTip" hidden></div>`;
+}
+
+function bindHeat() {
+  const tip = $('#hmTip'); if (!tip) return;
+  const wrap = tip.parentElement; wrap.style.position = 'relative';
+  wrap.querySelectorAll('.hmap .hmap-c').forEach(c => {
+    const on = () => {
+      tip.textContent = c.dataset.tip; tip.hidden = false;
+      const r = c.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      let left = r.left - w.left + r.width / 2 - tip.offsetWidth / 2;
+      left = Math.max(0, Math.min(w.width - tip.offsetWidth, left));
+      tip.style.left = left + 'px'; tip.style.top = (r.top - w.top - tip.offsetHeight - 6) + 'px';
+    };
+    c.addEventListener('pointerenter', on); c.addEventListener('pointerdown', on); c.addEventListener('focus', on);
+    c.addEventListener('pointerleave', () => { tip.hidden = true; });
+  });
 }
 
 const ACTIONS = { create: 'Alta', update: 'Edición', delete: 'Baja', invite: 'Invitación', login: 'Inicio de sesión', password_change: 'Cambio de contraseña',
