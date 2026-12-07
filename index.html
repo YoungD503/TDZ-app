@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexo ERP</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='white' text-anchor='middle'%3ENx%3C/text%3E%3C/svg%3E">
+<title>tedeze</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F6FE4'/%3E%3Cpath transform='translate(4 10.71) scale(0.03329)' fill='white' fill-rule='evenodd' d='M716 0 715 1 479 2 479 51 497 51 498 52 616 53 617 54 636 54 637 56 566 151 562 155 524 206 520 210 511 223 471 275 471 316 646 316 647 317 658 317 659 316 693 316 694 315 704 315 705 314 712 313 718 309 720 304 720 268 719 267 548 266 547 265 716 43ZM0 0 0 3 1 4 2 51 14 51 15 52 64 52 65 53 103 53 104 54 104 316 160 316 160 149 159 148 159 130 160 129 160 70 161 69 162 56 165 53 169 53 172 58 172 63 173 64 173 87 174 88 174 316 288 316 289 315 304 315 305 314 322 313 323 312 327 312 328 311 339 309 362 301 378 293 389 286 409 269 421 255 431 240 442 216 444 207 446 203 448 191 449 190 449 185 450 184 451 166 452 165 452 145 451 144 451 135 450 134 449 122 441 93 439 90 437 83 428 67 418 54 407 43 388 29 366 18 364 18 350 12 347 12 340 9 327 7 326 6 307 5 306 4 247 3 246 2 171 2 170 1ZM231 52 237 52 238 53 266 53 267 54 290 54 291 55 312 56 313 57 331 60 348 67 362 77 371 86 379 97 385 109 391 130 391 135 392 136 393 158 394 159 392 188 386 209 379 222 374 229 361 242 354 247 332 258 318 262 313 262 312 263 305 263 304 264 298 264 297 265 287 265 286 266 271 266 270 267 248 267 247 268 231 268 230 267 230 53Z'/%3E%3C/svg%3E">
 <script>
   // ⬇️ La URL de tu Web App de Apps Script (Implementar → Administrar implementaciones). Termina en /exec
   window.NEXO_API_URL = 'https://script.google.com/macros/s/AKfycby5LWM73dCEKGmDvc1LJBrw_eQYuLRLcZUCm_XJwXJt365-TEtkeKhr1N4GfkWFfiLT/exec';
@@ -80,15 +80,19 @@
   .auth h1 { margin: 0 0 4px; font: 600 26px/1.15 var(--display); letter-spacing: -.01em; }
   .auth .row { margin-top: 14px; }
   .err { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .logo { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); font: 700 14px var(--display); margin-bottom: 16px; }
+  .logo { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); font: 700 13px var(--display); letter-spacing: -.02em; margin-bottom: 16px; }
 
   /* Estructura */
   .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
   .side { background: var(--side); color: var(--side-ink); padding: 18px 12px; display: flex; flex-direction: column; gap: 1px;
           position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); }
   .side .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; color: #fff; font: 400 13px var(--brandfont); letter-spacing: .02em; }
+  .logo .tdz { width: 70%; height: auto; display: block; }
+  .auth .logo { width: auto; height: auto; background: none; color: var(--ink); border-radius: 0; display: block; margin-bottom: 22px; }
+  .auth .logo .tdz { width: 96px; margin: 0; }
+  .auth .logo { place-items: start; text-align: left; }
   .side .brand .logo { font-family: var(--display); font-weight: 700; }
-  .side .brand .logo { margin: 0; width: 32px; height: 32px; font-size: 13px; }
+  .side .brand .logo { margin: 0; width: 32px; height: 32px; font-size: 11px; letter-spacing: -.02em; flex: none; }
   .side .group { font-size: 12px; color: var(--faint); padding: 18px 12px 6px; }
   .nav { position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: none; border: 0;
          color: inherit; padding: 9px 12px; border-radius: var(--radius-sm); min-height: 38px; }
@@ -808,7 +812,7 @@
   .mk-vs { margin: 8px 0 14px; }
   .mk-cta { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-color: var(--brand-line); }
   .mk-cta > div { flex: 1 1 320px; }
-  .mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+  .mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }
   .mk-grid .mk-wide { grid-column: span 1; }
   .mk-grid h3 { margin-top: 0; }
   .mk-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -825,14 +829,15 @@
   .hm-range { margin: -6px 0 12px; }
   .hm-kpis { margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .hm-kpis .kpi .v.m { font-size: clamp(22px, 2.1vw, 30px); white-space: nowrap; }
-  .hm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .hm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
   button.hm-kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; }
   button.hm-kpi:hover { border-color: var(--line-strong); }
   button.hm-kpi:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  .hm-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  .hm-col { display: grid; gap: 12px; min-width: 0; }
-  .hm-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
-  .hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+  .hm-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  .hm-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .hm-col > :last-child { flex: 1 1 auto; }
+  .hm-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }
+  .hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }
   .hm-card { min-width: 0; position: relative; }
   .hm-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .hm-h h3 { margin: 0; }
@@ -1397,9 +1402,9 @@ async function start() {
 function renderLogin() {
   app().innerHTML = `
     <div class="center"><form class="auth" id="loginForm">
-      <div class="logo">Nx</div>
+      <div class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</div>
       <h1>Iniciar sesión</h1>
-      <div class="muted">ERP + CRM para tu negocio</div>
+      <div class="muted">tedeze, el ERP + CRM para tu negocio</div>
       <div class="row"><label class="f">Correo</label><input class="input" name="email" type="email" autocomplete="username" required></div>
       <div class="row"><label class="f">Contraseña</label><input class="input" name="password" type="password" autocomplete="current-password" required></div>
       <div class="err" id="loginErr"></div>
@@ -1423,7 +1428,7 @@ function renderLogin() {
 function renderPasswordChange(forced) {
   const html = `
     <form class="${forced ? 'auth' : ''}" id="pwdForm">
-      ${forced ? '<div class="logo">Nx</div><h1>Crea tu contraseña</h1><div class="muted">Por seguridad, cambia la contraseña temporal.</div>' : ''}
+      ${forced ? '<div class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</div><h1>Crea tu contraseña</h1><div class="muted">Por seguridad, cambia la contraseña temporal.</div>' : ''}
       <div class="row" style="margin-top:14px"><label class="f">Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div>
       <div class="row" style="margin-top:14px"><label class="f">Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" required><div class="hint">Mínimo 8 caracteres, con letras y números.</div></div>
       <div class="row" style="margin-top:14px"><label class="f">Repite la nueva contraseña</label><input class="input" name="again" type="password" autocomplete="new-password" required></div>
@@ -1464,6 +1469,7 @@ async function logout() {
 
 /* ============================ Estructura ============================ */
 
+const TDZ_MARK = '<svg class="tdz" viewBox="0 0 721 318" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M716 0 715 1 479 2 479 51 497 51 498 52 616 53 617 54 636 54 637 56 566 151 562 155 524 206 520 210 511 223 471 275 471 316 646 316 647 317 658 317 659 316 693 316 694 315 704 315 705 314 712 313 718 309 720 304 720 268 719 267 548 266 547 265 716 43ZM0 0 0 3 1 4 2 51 14 51 15 52 64 52 65 53 103 53 104 54 104 316 160 316 160 149 159 148 159 130 160 129 160 70 161 69 162 56 165 53 169 53 172 58 172 63 173 64 173 87 174 88 174 316 288 316 289 315 304 315 305 314 322 313 323 312 327 312 328 311 339 309 362 301 378 293 389 286 409 269 421 255 431 240 442 216 444 207 446 203 448 191 449 190 449 185 450 184 451 166 452 165 452 145 451 144 451 135 450 134 449 122 441 93 439 90 437 83 428 67 418 54 407 43 388 29 366 18 364 18 350 12 347 12 340 9 327 7 326 6 307 5 306 4 247 3 246 2 171 2 170 1ZM231 52 237 52 238 53 266 53 267 54 290 54 291 55 312 56 313 57 331 60 348 67 362 77 371 86 379 97 385 109 391 130 391 135 392 136 393 158 394 159 392 188 386 209 379 222 374 229 361 242 354 247 332 258 318 262 313 262 312 263 305 263 304 264 298 264 297 265 287 265 286 266 271 266 270 267 248 267 247 268 231 268 230 267 230 53Z"/></svg>';
 const NAV_ICONS = {
   inicio: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   leads: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
@@ -1500,7 +1506,7 @@ function renderShell() {
     ${can('leads:write') ? `<button class="fab" id="fab" aria-label="Acciones rápidas" aria-expanded="false">${ICONS.plus}</button>` : ''}
     <div class="shell ${sideMini() ? 'mini' : ''}" id="shell">
       <aside class="side" id="side" aria-label="Menú principal">
-        <div class="brand"><span class="logo">Nx</span><span class="nl">${esc(b.tenant.name)}</span>
+        <div class="brand"><span class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</span><span class="nl">${esc(b.tenant.name)}</span>
           <button type="button" class="side-pin" id="sidePin"></button></div>
         ${main}
         ${admin ? '<div class="group"><span class="nl">Administración</span></div>' + admin : ''}
@@ -2816,7 +2822,7 @@ async function mkMeta() {
       <div class="card pad"><h3>Conecta tu cuenta de Meta</h3>
         <form class="form fin1" id="mtConn" autocomplete="off"><div><label class="f" for="mtTok">Token de acceso del usuario del sistema</label><input class="input" id="mtTok" type="password" name="token" placeholder="EAA…" ${w ? '' : 'disabled'}></div>
         ${w ? '<div style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">Conectar</button></div>' : ''}</form>
-        <p class="muted sm" style="margin-bottom:0">Con un solo token Nexo encuentra tu página, tu Instagram y tu cuenta de anuncios. Tu Instagram tiene que ser cuenta profesional y estar vinculado a tu página.</p></div>
+        <p class="muted sm" style="margin-bottom:0">Con un solo token tedeze encuentra tu página, tu Instagram y tu cuenta de anuncios. Tu Instagram tiene que ser cuenta profesional y estar vinculado a tu página.</p></div>
       <div class="card pad"><h3>Cómo consigo el token</h3>${steps}</div></div>`;
     if (w) $('#mtConn').onsubmit = async ev => {
       ev.preventDefault(); const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Buscando tus cuentas…';
@@ -2887,7 +2893,7 @@ async function mkMeta() {
       line(r.ads, x => 'Cuenta de anuncios "' + esc(x.name) + '"' + (x.active ? '.' : ' (inactiva).')) + line(r.capi, () => 'Meta recibió un evento de prueba; aparece en Administrador de eventos → Probar eventos.');
     out.innerHTML = lines ? `<ul class="mk-test">${lines}</ul>` : '<p class="muted">Elige una página, una cuenta de anuncios o el conjunto de datos para probar.</p>';
   };
-  $('#mtOff').onclick = () => openModal('Desconectar Meta', '<p>Se borran los tokens y Nexo deja de leer tus estadísticas y de mandar ventas a Meta. Tus datos en Meta no cambian.</p>',
+  $('#mtOff').onclick = () => openModal('Desconectar Meta', '<p>Se borran los tokens y tedeze deja de leer tus estadísticas y de mandar ventas a Meta. Tus datos en Meta no cambian.</p>',
     async () => { await api('apiMetaOff', S.token); toast('Meta desconectado'); mkMeta(); }, 'Desconectar');
   $('#mtNewTok').onsubmit = async ev => { ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
     try { MKT.metaFound = await api('apiMetaConnect', S.token, { token: ev.target.token.value.trim() }); toast('Token cambiado'); mkMeta(); } catch (e) { toast(e.message, true); b.disabled = false; } };
@@ -2942,11 +2948,11 @@ async function mkAnalytics() {
       <ol class="nt-steps">
         <li>Entra a <a href="https:\/\/analytics.google.com" target="_blank" rel="noopener">analytics.google.com</a>. Si no tienes cuenta, toca <b>Empezar a medir</b>, crea la propiedad con tu negocio y elige <b>Web</b> con la dirección de tu tienda. Google te da un código para tu sitio; en Shopify o WordPress basta con pegar el ID de medición en su ajuste de Google Analytics.</li>
         <li><b>ID de medición:</b> Administrar → Flujos de datos → tu sitio. Empieza con G-.</li>
-        <li><b>Secreto de API:</b> en esa misma pantalla, <b>Secretos de API de Measurement Protocol</b> → Crear. Ponle de nombre "Nexo".</li>
+        <li><b>Secreto de API:</b> en esa misma pantalla, <b>Secretos de API de Measurement Protocol</b> → Crear. Ponle de nombre "tedeze".</li>
         <li><b>ID de la propiedad:</b> Administrar → Detalles de la propiedad. Es solo un número.</li>
-        <li><b>Dale acceso de lectura a Nexo:</b> Administrar → Acceso a la propiedad → <b>+</b> → agrega este correo con el rol <b>Lector</b>:${codeBlock(v.script_email || 'el correo de la cuenta que instaló el sistema')}</li>
+        <li><b>Dale acceso de lectura a tedeze:</b> Administrar → Acceso a la propiedad → <b>+</b> → agrega este correo con el rol <b>Lector</b>:${codeBlock(v.script_email || 'el correo de la cuenta que instaló el sistema')}</li>
       </ol>
-      <p class="muted sm" style="margin-bottom:0">Nexo manda cada venta con sus productos, el total, impuestos y envío, pero nunca el nombre, correo o teléfono de tus clientes. Las ventas de prueba no se mandan.</p>
+      <p class="muted sm" style="margin-bottom:0">tedeze manda cada venta con sus productos, el total, impuestos y envío, pero nunca el nombre, correo o teléfono de tus clientes. Las ventas de prueba no se mandan.</p>
     </div>
     <div class="card pad dte-data">
       <h3>Últimos envíos a Analytics</h3>
@@ -2964,7 +2970,7 @@ async function mkAnalytics() {
     catch (e) { toast(e.message, true); btn.disabled = false; }
   };
   if ($('#mkTest')) $('#mkTest').onclick = () => mkRunTest();
-  if ($('#mkOff')) $('#mkOff').onclick = () => openModal('Desconectar Google Analytics', '<p>Se borra el secreto de API y Nexo deja de mandar ventas y de leer visitas. Lo que ya está en Analytics se queda allá.</p>',
+  if ($('#mkOff')) $('#mkOff').onclick = () => openModal('Desconectar Google Analytics', '<p>Se borra el secreto de API y tedeze deja de mandar ventas y de leer visitas. Lo que ya está en Analytics se queda allá.</p>',
     async () => { await api('apiMktOff', S.token); toast('Google Analytics desconectado'); mkAnalytics(); }, 'Desconectar');
 }
 
@@ -2974,8 +2980,8 @@ async function mkRunTest() {
   let r;
   try { r = await api('apiMktTest', S.token); } catch (e) { out.innerHTML = '<div class="note">' + esc(e.message) + '</div>'; return; }
   const line = (ok, okText, err) => `<li><span class="tag ${ok ? 'pagada' : 'fallido'}">${ok ? 'Listo' : 'Revisar'}</span> ${ok ? okText : esc(err)}</li>`;
-  out.innerHTML = `<ul class="mk-test">${r.send ? line(r.send.ok, 'Analytics acepta las ventas que manda Nexo.', r.send.error) : ''}
-    ${r.read ? line(r.read.ok, 'Nexo puede leer tus visitas (' + Number(r.read.sessions || 0).toLocaleString('en-US') + ' en los últimos 7 días).', r.read.error) : ''}</ul>`;
+  out.innerHTML = `<ul class="mk-test">${r.send ? line(r.send.ok, 'Analytics acepta las ventas que manda tedeze.', r.send.error) : ''}
+    ${r.read ? line(r.read.ok, 'tedeze puede leer tus visitas (' + Number(r.read.sessions || 0).toLocaleString('en-US') + ' en los últimos 7 días).', r.read.error) : ''}</ul>`;
 }
 
 /* ============================ Avisos ============================ */
@@ -3136,7 +3142,7 @@ function ntWhatsapp() {
     <div class="card pad">
       <h3>Tu número</h3>
       <p style="margin-top:0"><b>${esc(wa.display || wa.phone_number_id)}</b></p>
-      <p class="muted sm">Para escribir primero, WhatsApp exige mensajes con plantilla aprobada por Meta. Nexo usa tres, en ${esc(wa.lang === 'en' ? 'inglés' : 'español')}.</p>
+      <p class="muted sm">Para escribir primero, WhatsApp exige mensajes con plantilla aprobada por Meta. tedeze usa tres, en ${esc(wa.lang === 'en' ? 'inglés' : 'español')}.</p>
       <ul class="fin-list nt-tpl">${d.templates.map(t => `<li><span><b>${esc(t.label)}</b><br><span class="muted sm">${esc(t.body)}</span></span>${t.status ? `<span class="tag ${(ST[t.status] || ['', ''])[0]}">${esc((ST[t.status] || ['', t.status])[1])}</span>` : '<span class="tag">Sin crear</span>'}</li>`).join('')}</ul>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         ${d.templates.some(t => !t.status || t.status === 'REJECTED') ? '<button class="btn primary" id="ntTplNew">Crear plantillas en Meta</button>' : ''}
@@ -6585,7 +6591,7 @@ function openSaleFiscal(s, after) {
     <div><label class="f">Código de generación</label><input class="input code" name="doc_number" value="${esc(s.doc_number || '')}" placeholder="1A2B3C4D-1234-1234-1234-1234567890AB"></div>
     <div class="two"><div><label class="f">Número de control</label><input class="input" name="doc_control" value="${esc(s.doc_control || '')}" placeholder="DTE-01-…"></div>
       <div><label class="f">Sello de recepción</label><input class="input" name="doc_seal" value="${esc(s.doc_seal || '')}"></div></div>
-    <p class="muted sm">Úsalo si emitiste el DTE en otro sistema (por ejemplo, el facturador gratuito de Hacienda). Con la facturación electrónica de Nexo activada, estos datos se llenan solos.</p></form>`, async () => {
+    <p class="muted sm">Úsalo si emitiste el DTE en otro sistema (por ejemplo, el facturador gratuito de Hacienda). Con la facturación electrónica de tedeze activada, estos datos se llenan solos.</p></form>`, async () => {
     const f = $('#sfForm');
     await api('apiSaleFiscal', S.token, s.id, { doc_type: f.doc_type.value, customer_nrc: f.customer_nrc.value, doc_number: f.doc_number.value, doc_control: f.doc_control.value, doc_seal: f.doc_seal.value });
     toast('Datos fiscales guardados'); swrClear(); if (after) after();
@@ -9026,7 +9032,7 @@ document.getElementById('nexo-form').addEventListener('submit', async function (
     <ol class="steps">
       <li>Abre tu Google Form → menú ⋮ → <b>Editor de secuencias de comandos</b>.</li>
       <li>Pega este código y guarda:</li></ol>
-    ${codeBlock(`function enviarANexo(e) {
+    ${codeBlock(`function enviarATedeze(e) {
   var data = { form_name: FormApp.getActiveForm().getTitle() };
   e.response.getItemResponses().forEach(function (r) {
     var v = r.getResponse();
@@ -9038,7 +9044,7 @@ document.getElementById('nexo-form').addEventListener('submit', async function (
     payload: JSON.stringify(data), followRedirects: true, muteHttpExceptions: true
   });
 }`)}
-    <ol class="steps" start="3"><li>Ve a <b>Activadores</b> (reloj) → <b>Agregar activador</b> → función <code>enviarANexo</code> → evento <b>Al enviar el formulario</b> → guarda y autoriza.</li>
+    <ol class="steps" start="3"><li>Ve a <b>Activadores</b> (reloj) → <b>Agregar activador</b> → función <code>enviarATedeze</code> → evento <b>Al enviar el formulario</b> → guarda y autoriza.</li>
       <li>Nombra tus preguntas como "Nombre", "Correo", "Teléfono", "Mensaje" para que se reconozcan solas.</li></ol>`,
 
   shopify: ({ relay }) => `
