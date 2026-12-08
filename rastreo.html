@@ -34,6 +34,8 @@
   a.btn { display: block; text-align: center; margin-top: 12px; min-height: 48px; line-height: 48px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); text-decoration: none; font-weight: 600; }
   a.btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .cod { border-color: #5A4A1F; background: #1A1408; }
+  .eta { display: grid; gap: 2px; border-color: var(--brand); }
+  .eta-l { color: var(--muted); font-size: 13px; } .eta-t { font-size: 34px; letter-spacing: -.02em; line-height: 1.1; } .eta-s { color: #D4D4D4; font-size: 14px; }
   h2 { font-size: 15px; margin: 26px 0 10px; }
   ol.ev { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
   ol.ev li { position: relative; padding: 0 0 16px 6px; }
@@ -82,6 +84,9 @@
         '<p class="ref">Envío ' + esc(r.number) + (r.order ? ' · pedido ' + esc(r.order) : '') + (r.recipient ? ' · para ' + esc(r.recipient) : '') + '</p>' +
         '<h1 class="status' + (done ? ' done' : bad ? ' bad' : '') + '">' + esc(r.status_label) + '</h1>' +
         '<p class="msg">' + esc(r.message) + '</p>' +
+        (r.arrive && !done && !bad ? (function () { var m = Math.round((new Date(r.arrive.at).getTime() - Date.now()) / 60000);
+          return '<div class="card eta"><span class="eta-l">Llega aprox. a las</span><b class="eta-t">' + esc(r.arrive.clock) + '</b>' +
+            '<span class="eta-s">' + (m > 0 ? 'Faltan unos ' + m + ' min' : 'Está por llegar') + (r.arrive.distance ? ' · ' + esc(r.arrive.distance) + ' desde la tienda' : '') + '</span></div>'; })() : '') +
         (bad ? '' : '<div class="bar' + (done ? ' done' : '') + '" style="--n:' + r.steps.length + '" aria-hidden="true">' + r.steps.map(function (s, i) { return '<span class="' + (i <= idx ? 'on' : '') + '"></span>'; }).join('') + '</div>' +
           '<div class="steps"><span>' + esc(r.steps[0].label) + '</span>' + (idx > 0 && idx < r.steps.length - 1 ? '<b>' + esc(r.steps[idx].label) + '</b>' : '') + '<span>' + esc(r.steps[r.steps.length - 1].label) + '</span></div>') +
         ((r.tracking_number || r.eta || r.city) ? '<div class="card">' +
