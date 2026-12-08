@@ -825,6 +825,40 @@
   .mk-bar:hover .b1, .mk-bar:focus .b1 { fill: var(--brand-hover); }
   .mk-bar:focus { outline: none; }
   .mk-bar:focus-visible rect:first-child { stroke: var(--brand-line); stroke-width: 2; }
+  .sh-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 1200px) { .sh-split.open { grid-template-columns: minmax(0, 1fr) minmax(380px, 430px); } }
+  .sh-route { position: sticky; top: 16px; display: grid; gap: 12px; max-height: calc(100vh - 32px); overflow: auto; }
+  #shList tr.on td { background: var(--brand-soft); }
+  #shList td.actions { white-space: nowrap; }
+  #shList td.actions .btn + .btn { margin-left: 6px; }
+  .shr-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .shr-map { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--raised); aspect-ratio: 16 / 11; }
+  .shr-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .shr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .shr-stats.one { grid-template-columns: minmax(0, 1fr); }
+  .shr-stats > div { background: var(--panel); padding: 10px 12px; display: grid; gap: 2px; }
+  .shr-stats span { font-size: 12px; color: var(--muted); }
+  .shr-stats b { font: 600 20px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+  .shr-hint { margin: 0; }
+  .shr-apps, .shr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shr-apps a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+  .shr-apps .btn, .shr-acts .btn { flex: 1 1 150px; justify-content: center; text-align: center; }
+  .shr-kv { display: grid; gap: 4px; }
+  .shr-kv .kv b { font-weight: 500; text-align: right; }
+  .shr-ev { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 6px; border-top: 1px solid var(--line); }
+  .shr-ev li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--brand-text); font: inherit; cursor: pointer; text-decoration: underline; }
+  .rp-form { display: grid; gap: 12px; }
+  .rp-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .rp-list li { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .rp-list li:last-child { border-bottom: 0; }
+  .rp-list .chk { align-items: flex-start; }
+  .rp-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .rp-sum > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+  .rp-sum span { font-size: 12px; color: var(--muted); }
+  .rp-sum b { font: 600 20px/1.15 var(--display); }
+  .rp-stops { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 8px; }
+  .rp-link { margin-bottom: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hm-range { margin: -6px 0 12px; }
   .hm-kpis { margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -7413,7 +7447,7 @@ function agSettings() {
 
 /* ============================ Envíos ============================ */
 
-const SHIP = { tab: 'lista', cfg: null, f: { status: 'activos', q: '' } };
+const SHIP = { tab: 'lista', cfg: null, f: { status: 'activos', q: '' }, route: '' };
 const SHIP_TAG = { preparar: 'pendiente', empacado: 'pendiente', guia: 'parcial', enviado: 'parcial', en_camino: 'parcial', en_reparto: 'parcial', entregado: 'pagada',
   fallido: 'cancelada', devuelto: 'cancelada', cancelado: 'cancelada' };
 const SHIP_NEXT = { preparar: ['empacado', 'enviado'], empacado: ['enviado'], guia: ['enviado'], enviado: ['en_camino', 'en_reparto', 'entregado'], en_camino: ['en_reparto', 'entregado'],
@@ -7439,13 +7473,15 @@ function shipCarrierOptions(sel, region) {
 async function viewShipping() {
   const main = $('#main');
   const w = can('shipping:write');
-  main.innerHTML = pageHeader(w ? 'Envíos' : 'Mis entregas', w ? '<button class="btn" id="shSync">Actualizar rastreo</button><button class="btn" id="shBatch">Imprimir pendientes</button><button class="btn primary" id="shNew">Nuevo envío</button>' : '') +
+  main.innerHTML = pageHeader(w ? 'Envíos' : 'Mis entregas', w ? '<button class="btn" id="shSync">Actualizar rastreo</button><button class="btn" id="shPlan">Ruta del día</button><button class="btn" id="shBatch">Imprimir pendientes</button><button class="btn primary" id="shNew">Nuevo envío</button>' : '') +
     (w && can('settings:write') ? `<nav class="fin-tabs" role="tablist" aria-label="Secciones de envíos">${[['lista', 'Envíos'], ['ajustes', 'Ajustes y conexiones']]
       .map(t => `<button role="tab" class="fin-tab ${SHIP.tab === t[0] ? 'on' : ''}" aria-selected="${SHIP.tab === t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` : '') +
     '<div id="shBody"><div class="empty">Cargando…</div></div>';
   main.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { SHIP.tab = b.dataset.tab; viewShipping(); });
   if ($('#shNew')) $('#shNew').onclick = () => openShipForm({});
   if ($('#shBatch')) $('#shBatch').onclick = openBatchPrint;
+  if ($('#shPlan')) $('#shPlan').onclick = openRoutePlan;
+  SHIP.route = '';
   if ($('#shSync')) $('#shSync').onclick = async ev => {
     ev.target.disabled = true; ev.target.textContent = 'Actualizando…';
     try { const r = await api('apiShipSyncAll', S.token); toast(r.checked ? r.checked + ' envío(s) revisados · ' + r.changed + ' cambiaron de estado' : 'No hay envíos con rastreo automático en camino.'); }
@@ -7461,7 +7497,10 @@ async function viewShipping() {
       <div class="chips ship-chips" id="shChips"></div>
       <input class="input" id="shQ" placeholder="Buscar por envío, pedido, cliente o guía" value="${esc(SHIP.f.q)}">
     </div>
-    <div class="card tablewrap" id="shList"><div class="empty">Cargando…</div></div>`;
+    <div class="sh-split" id="shSplit">
+      <div class="card tablewrap" id="shList"><div class="empty">Cargando…</div></div>
+      <aside class="card pad sh-route" id="shRoute" aria-label="Ruta del envío" hidden></aside>
+    </div>`;
   let tm = null;
   $('#shQ').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { SHIP.f.q = $('#shQ').value; shipDrawList(); }, 300); };
   shipDrawList();
@@ -7491,8 +7530,12 @@ async function shipDrawList() {
       <td>${esc(r.carrier_name || '—')}${r.tracking_number ? '<br><span class="code sm">' + esc(r.tracking_number) + '</span>' : ''}${r.auto ? ' <span class="tag" title="Se actualiza solo">auto</span>' : ''}</td>
       <td><span class="tag ${SHIP_TAG[r.status] || ''}">${esc(r.status_label)}</span><br><span class="muted sm">${esc(String(r.last_event || '').slice(0, 70))}</span></td>
       <td class="num">${Number(r.cod_amount) > 0 && r.cod_status !== 'cobrado' ? esc(moneyIn(r.cod_amount)) : ''}</td>
-      <td class="actions"><button class="btn sm" data-sh="${esc(r.id)}">Ver</button></td></tr>`).join('')}</tbody></table>`;
+      <td class="actions">${r.address1 && ['entregado', 'devuelto', 'cancelado'].indexOf(r.status) < 0 ? `<button class="btn sm ${SHIP.route === r.id ? 'primary' : ''}" data-route="${esc(r.id)}" aria-label="Ruta y mapa de ${esc(r.number)}">Ruta</button>` : ''}<button class="btn sm" data-sh="${esc(r.id)}">Ver</button></td></tr>`).join('')}</tbody></table>`;
   $('#shList').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => openShipment(b.dataset.sh, shipDrawList));
+  $('#shList').querySelectorAll('[data-route]').forEach(b => b.onclick = () => {
+    $('#shList').querySelectorAll('[data-route]').forEach(x => x.classList.toggle('primary', x === b));
+    openShipRoute(b.dataset.route);
+  });
 }
 
 /** Detalle de un envío. after() refresca la lista de origen. */
@@ -7822,6 +7865,7 @@ function shipSettings() {
       </div>`).join('')}</div>
       <div class="note"><b>Stripe:</b> en tu enlace de pago o Checkout activa <b>Recopilar direcciones de envío</b> (y si quieres, tarifas de envío). Cada pago con dirección crea su envío aquí solo. Igual con Shopify, WooCommerce o tu propia tienda.</div>
     </div>
+    ${shipMapsCard(c)}
     <div class="card pad dte-data">
       <h3>Transportistas</h3>
       <p class="muted">Pon la página de rastreo de cada empresa con <b>{n}</b> donde va el número de guía. Así el cliente puede abrirla desde su seguimiento.</p>
@@ -7836,6 +7880,7 @@ function shipSettings() {
     try { await save({ parcel: { units: f.units.value, length: numIn(f.length.value), width: numIn(f.width.value), height: numIn(f.height.value), weight: numIn(f.weight.value) },
       default_fee: numIn(f.default_fee.value), notify_email: f.notify_email.checked, label_size: f.label_size.value, packing_slip: f.packing_slip.checked,
       rate_policy: f.rate_policy.value === 'match' ? 'match:' + f.match.value.trim() : f.rate_policy.value, auto_label: f.auto_label.checked, show_proof: f.show_proof.checked }); } catch (e) { toast(e.message, true); } };
+  bindShipMaps(save);
   const syncMatch = () => { $('#shMatch').hidden = $('#shPrefs').rate_policy.value !== 'match'; };
   $('#shPrefs').rate_policy.onchange = syncMatch; syncMatch();
   $('#shLabelP').onchange = async ev => { try { await save({ label_provider: ev.target.value }); } catch (e) { toast(e.message, true); shipSettings(); } };
@@ -7855,6 +7900,185 @@ function shipSettings() {
   $('#shAddC').onsubmit = async ev => { ev.preventDefault(); const f = ev.target;
     if (!f.name.value.trim()) { toast('Escribe el nombre de la empresa.', true); return; }
     try { await save({ carrier: { code: f.name.value, name: f.name.value, url: f.url.value } }, 'Transportista agregado'); } catch (e) { toast(e.message, true); } };
+}
+
+/* ---------- Ruta y mapa de un envío ---------- */
+
+function driverBase() {
+  if (ON_GOOGLE) return '';
+  return new URL('ruta.html', location.href).href.split('?')[0] + '?t=';
+}
+const fmtMin = secs => { const m = Math.max(1, Math.round(Number(secs || 0) / 60)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; };
+const SHIP_APPS = { waze: 'Waze', google: 'Google Maps', apple: 'Apple Maps' };
+const copyText = (text, msg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg || 'Copiado'), () => prompt('Copia el texto:', text));
+
+function closeShipRoute() {
+  SHIP.route = '';
+  if ($('#shRoute')) { $('#shRoute').hidden = true; $('#shRoute').innerHTML = ''; }
+  if ($('#shSplit')) $('#shSplit').classList.remove('open');
+  document.querySelectorAll('#shList tr.on').forEach(tr => tr.classList.remove('on'));
+}
+
+async function openShipRoute(id) {
+  const wide = window.matchMedia('(min-width: 1200px)').matches && !!$('#shRoute');
+  let box;
+  if (wide) {
+    SHIP.route = id;
+    box = $('#shRoute'); box.hidden = false; $('#shSplit').classList.add('open');
+    box.innerHTML = '<div class="empty">Cargando la ruta…</div>';
+    document.querySelectorAll('#shList tr').forEach(tr => tr.classList.toggle('on', !!tr.querySelector(`[data-route="${id}"]`)));
+  } else {
+    openModal('Ruta', '<div class="empty">Cargando la ruta…</div>', null, null, true);
+    box = $('#modal .body');
+  }
+  let r, sh;
+  try { await shipLoad(); [r, sh] = await Promise.all([api('apiShipRoute', S.token, id), api('apiShipGet', S.token, id)]); }
+  catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; return; }
+  if (wide && SHIP.route !== id) return;
+  if (!wide && !$('#modal')) return;
+  drawShipRoute(box, r, sh, wide);
+}
+
+function drawShipRoute(box, r, sh, wide) {
+  const w = can('shipping:write'), done = ['entregado', 'devuelto', 'cancelado'].indexOf(sh.status) >= 0;
+  const appOrder = [r.app].concat(['waze', 'google', 'apple'].filter(x => x !== r.app));
+  const kv = (l, v) => v ? `<div class="kv"><span>${l}</span><b>${v}</b></div>` : '';
+  let stats = '';
+  if (r.eta) {
+    stats = `<div class="shr-stats">
+      <div><span>${r.eta.left ? 'Llega aprox.' : 'Si sale ahora, llega'}</span><b>${esc(r.eta.clock)}</b></div>
+      <div><span>${r.eta.left ? 'Falta' : 'Tiempo con tráfico'}</span><b>${esc(fmtMin(r.eta.secs))}</b></div>
+      <div><span>Distancia</span><b>${esc(r.eta.distance || '—')}</b></div></div>`;
+  } else if (r.carrier_eta && !done) {
+    stats = `<div class="shr-stats one"><div><span>Entrega estimada por ${esc(sh.carrier_name || 'el transportista')}</span><b>${esc(fmtDate(r.carrier_eta))}</b></div></div>`;
+  }
+  const hint = r.own && !r.keys.routes.set && !done && r.dest
+    ? `<p class="muted sm shr-hint">Para ver el tiempo de llegada con tráfico, conecta Google Maps en ${can('settings:write') ? '<button type="button" class="linkbtn" id="shrCfg">Ajustes y conexiones</button>' : 'Ajustes y conexiones'}.</p>`
+    : r.eta_error ? `<p class="muted sm shr-hint">${esc(r.eta_error)}</p>` : '';
+  const events = (sh.events || []).slice(0, 6);
+  box.innerHTML = `
+    <div class="shr-h"><div><b>Ruta · ${esc(sh.number)}</b><div class="muted sm">${esc(sh.carrier_name || 'Entrega propia')} · ${esc(sh.recipient_name)}</div></div>
+      ${wide ? '<button type="button" class="btn sm" id="shrClose" aria-label="Cerrar la ruta">✕</button>' : ''}</div>
+    ${r.embed ? `<div class="shr-map"><iframe src="${esc(r.embed)}" title="Mapa de la entrega de ${esc(sh.number)}" loading="lazy" allowfullscreen></iframe></div>`
+      : '<div class="empty">Este envío no tiene dirección. Agrégala en el detalle del envío.</div>'}
+    ${stats}${hint}
+    ${r.dest && !done ? `<div class="shr-apps">${appOrder.map((a, i) => r.links[a] ? `<a class="btn ${i === 0 ? 'primary' : ''}" href="${esc(r.links[a])}" target="_blank" rel="noopener">Abrir en ${SHIP_APPS[a]}</a>` : '').join('')}</div>` : ''}
+    <div class="shr-acts">
+      ${w && r.own && !done && sh.status !== 'en_reparto' ? '<button type="button" class="btn" id="shrGo">Salir a entregar y avisar al cliente</button>' : ''}
+      <button type="button" class="btn" id="shrTrack">Copiar enlace de rastreo</button>
+    </div>
+    <div class="shr-kv">
+      ${kv('Dirección', esc(r.dest || '—') + (sh.address2 ? '<br><span class="muted sm">' + esc(sh.address2) + '</span>' : ''))}
+      ${kv('Teléfono', sh.phone ? `<a href="tel:${esc(String(sh.phone).replace(/[^0-9+]/g, ''))}">${esc(sh.phone)}</a>` : '')}
+      ${kv('Pedido', sh.sale ? esc(sh.sale.number) + ' · ' + esc(moneyIn(sh.sale.total)) : esc(sh.sale_number || ''))}
+      ${kv('Cobrar al entregar', Number(sh.cod_amount) > 0 && sh.cod_status !== 'cobrado' ? esc(moneyIn(sh.cod_amount)) : '')}
+      ${kv('Nota', esc(sh.notes || ''))}
+    </div>
+    ${events.length ? `<ol class="shr-ev" aria-label="Avance del envío">${events.map(e => `<li><span>${esc(e.text)}</span><span class="muted sm">${fmtDate(e.at)}</span></li>`).join('')}</ol>` : ''}
+    <button type="button" class="btn sm" id="shrFull">Ver detalle completo</button>`;
+  const again = () => openShipRoute(sh.id);
+  if ($('#shrClose')) $('#shrClose').onclick = closeShipRoute;
+  if ($('#shrCfg')) $('#shrCfg').onclick = () => { closeModal(); SHIP.tab = 'ajustes'; viewShipping(); };
+  $('#shrTrack').onclick = () => copyText(sh.public_url, 'Enlace de rastreo copiado');
+  $('#shrFull').onclick = () => openShipment(sh.id, shipDrawList);
+  if ($('#shrGo')) $('#shrGo').onclick = async ev => {
+    ev.target.disabled = true; ev.target.textContent = 'Avisando…';
+    try { await api('apiShipStatus', S.token, sh.id, 'en_reparto', ''); toast('Salió a entrega. Avisamos al cliente.'); shipDrawList(); again(); }
+    catch (e) { toast(e.message, true); ev.target.disabled = false; ev.target.textContent = 'Salir a entregar y avisar al cliente'; }
+  };
+}
+
+/* ---------- Ruta del día ---------- */
+
+async function openRoutePlan() {
+  openModal('Ruta del día', '<div class="empty">Buscando entregas pendientes…</div>', null, null, true);
+  let d;
+  try { d = await api('apiShipRoutePending', S.token); } catch (e) { $('#modal .body').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; return; }
+  const body = $('#modal .body');
+  if (!d.rows.length) { body.innerHTML = '<div class="empty">No hay entregas propias pendientes con dirección.</div>'; return; }
+  body.innerHTML = `
+    <p class="muted" style="margin-top:0">Elige las entregas de esta ruta. tedeze las ordena y te da un enlace para mandarle al repartidor: con él ve sus paradas, abre la navegación y marca cada entrega.</p>
+    ${d.origin ? '' : '<div class="note">Pon la dirección de tu negocio en <b>Ajustes y conexiones</b> para que la ruta salga desde ahí.</div>'}
+    <form id="rpForm" class="rp-form">
+      <div class="rp-all"><label class="chk"><input type="checkbox" id="rpAll" checked> Todas (${d.rows.length})</label></div>
+      <ul class="rp-list">${d.rows.map(x => `<li><label class="chk"><input type="checkbox" name="id" value="${esc(x.id)}" checked>
+        <span><b>${esc(x.number)}</b> · ${esc(x.name)}<br><span class="muted sm">${esc(x.city || '')} · ${esc(x.status_label)}${x.cod ? ' · cobrar ' + esc(moneyIn(x.cod)) : ''}</span></span></label></li>`).join('')}</ul>
+      <div><label class="f" for="rpDriver">Quién reparte (opcional)</label><input class="input" id="rpDriver" name="driver" maxlength="60" placeholder="Nombre del repartidor"></div>
+      <p class="muted sm" style="margin:0">${d.keys.routes.set ? 'Se ordenan por el camino más corto con el tráfico de ahora, saliendo y regresando a tu negocio.' : 'Sin Google Maps conectado se ordenan por código postal y ciudad. Conéctalo en Ajustes para el camino más corto y la hora de cada parada.'}</p>
+      <button class="btn primary" type="submit">Armar ruta</button>
+    </form>`;
+  const all = $('#rpAll');
+  all.onchange = () => body.querySelectorAll('input[name=id]').forEach(c => { c.checked = all.checked; });
+  $('#rpForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const ids = Array.from(body.querySelectorAll('input[name=id]:checked')).map(c => c.value);
+    if (!ids.length) { toast('Elige al menos una entrega.', true); return; }
+    const btn = ev.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Armando la ruta…';
+    try { const r = await api('apiShipRoutePlan', S.token, { ids: ids, driver: $('#rpDriver').value, base: driverBase() }); drawRoutePlan(r); }
+    catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Armar ruta'; }
+  };
+}
+
+function drawRoutePlan(r) {
+  const body = $('#modal .body');
+  if (!body) return;
+  const msg = 'Hola' + (r.driver ? ' ' + r.driver : '') + ', esta es tu ruta de hoy (' + r.stops.length + (r.stops.length === 1 ? ' entrega' : ' entregas') + '): ' + r.url;
+  body.innerHTML = `
+    <div class="rp-sum"><div><span>Paradas</span><b>${r.stops.length}</b></div>${r.total ? `<div><span>Tiempo total</span><b>${esc(r.total.time)}</b></div><div><span>Distancia</span><b>${esc(r.total.distance)}</b></div>` : ''}</div>
+    ${r.optimized ? '<p class="muted sm">Ordenadas por el camino más corto con el tráfico de ahora.</p>' : ''}${r.warn ? `<div class="note">${esc(r.warn)} Se ordenaron por código postal.</div>` : ''}
+    <ol class="rp-stops">${r.stops.map(s => `<li><b>${esc(s.name)}</b> <span class="muted sm">${esc(s.number)}</span><br><span class="sm">${esc(s.address)}</span>
+      ${s.after || s.cod ? `<br><span class="muted sm">${s.after ? 'A ' + esc(s.after) + ' de la salida' : ''}${s.after && s.cod ? ' · ' : ''}${s.cod ? 'cobrar ' + esc(moneyIn(s.cod)) : ''}</span>` : ''}</li>`).join('')}</ol>
+    <div class="rp-link"><label class="f" for="rpUrl">Enlace del repartidor (vence al terminar el día)</label><input class="input" id="rpUrl" readonly value="${esc(r.url)}"></div>
+    <div class="shr-apps">
+      <button type="button" class="btn primary" id="rpWa">Enviar por WhatsApp</button>
+      <button type="button" class="btn" id="rpCopy">Copiar enlace</button>
+      ${r.google ? `<a class="btn" href="${esc(r.google)}" target="_blank" rel="noopener">Abrir en Google Maps</a>` : ''}
+    </div>
+    ${r.more_than_link ? '<p class="muted sm">Google Maps abre hasta 10 paradas en un enlace; el repartidor ve todas en su página.</p>' : ''}`;
+  $('#rpCopy').onclick = () => copyText(r.url, 'Enlace copiado');
+  $('#rpWa').onclick = () => window.open('https:\/\/wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+
+/* ---------- Ajustes: mapas y rutas ---------- */
+
+function shipMapsCard(c) {
+  const m = c.maps, k = m.keys;
+  const keyForm = (kind, title, desc) => `<div class="ship-prov" data-mk="${kind}">
+    <div class="ship-prov-h"><b>${title}</b>${k[kind.toLowerCase()].set ? `<span class="tag pagada">Conectada ${esc(k[kind.toLowerCase()].hint)}</span>` : '<span class="tag">Sin conectar</span>'}</div>
+    <div class="muted sm">${desc}</div>
+    <form class="cash-row"><input class="input" type="password" name="key" autocomplete="off" placeholder="${k[kind.toLowerCase()].set ? 'Cambiar la clave' : 'Pega la clave (empieza con AIza)'}" aria-label="${title}"><button class="btn" type="submit">${k[kind.toLowerCase()].set ? 'Cambiar' : 'Conectar'}</button></form>
+    ${k[kind.toLowerCase()].set ? `<div class="chips"><button type="button" class="btn sm danger" data-mrm="${kind}">Quitar</button></div>` : ''}
+  </div>`;
+  return `<div class="card pad dte-data" id="shMaps">
+    <h3>Mapas y rutas</h3>
+    <p class="muted">El mapa de cada entrega, los botones para abrir la navegación y la ruta del día funcionan sin configurar nada. La ruta sale de la dirección de tu negocio (arriba).</p>
+    <div class="two ship-use">
+      <div><label class="f" for="mpApp">App de navegación</label><select class="input" id="mpApp">${Object.keys(m.apps).map(a => `<option value="${a}" ${m.app === a ? 'selected' : ''}>${esc(m.apps[a])}</option>`).join('')}</select></div>
+      <div><label class="f" for="mpUnits">Distancia en</label><select class="input" id="mpUnits"><option value="mi" ${m.units === 'mi' ? 'selected' : ''}>Millas</option><option value="km" ${m.units === 'km' ? 'selected' : ''}>Kilómetros</option></select></div>
+    </div>
+    <h4 style="margin:18px 0 6px">Google Maps (opcional)</h4>
+    <p class="muted sm">Con tu propia cuenta de Google Cloud: hora de llegada con tráfico, aviso al cliente con la hora, y la ruta del día en el orden más corto. El cobro lo hace Google a tu cuenta; el mapa es gratis y las rutas tienen un uso mensual gratis. La guía paso a paso está en el LEEME.</p>
+    <div class="ship-provs">
+      ${keyForm('EMBED', 'Clave del mapa', 'Maps Embed API. Dibuja la ruta en el mapa. Limítala a tus dominios en Google Cloud.')}
+      ${keyForm('ROUTES', 'Clave de rutas', 'Routes API. Hora de llegada, distancia y orden de las paradas. Se prueba al guardarla y queda solo en el servidor.')}
+    </div>
+  </div>`;
+}
+
+function bindShipMaps(save) {
+  if (!$('#shMaps')) return;
+  $('#mpApp').onchange = async ev => { try { await save({ maps: { app: ev.target.value } }, 'App de navegación guardada'); } catch (e) { toast(e.message, true); } };
+  $('#mpUnits').onchange = async ev => { try { await save({ maps: { units: ev.target.value } }, 'Guardado'); } catch (e) { toast(e.message, true); } };
+  document.querySelectorAll('[data-mk] form').forEach(f => f.onsubmit = async ev => {
+    ev.preventDefault();
+    const kind = f.closest('[data-mk]').dataset.mk, btn = f.querySelector('button');
+    btn.disabled = true; btn.textContent = kind === 'ROUTES' ? 'Probando…' : 'Guardando…';
+    try { await api('apiMapsSaveKey', S.token, kind, f.key.value); await shipLoad(true); toast(kind === 'ROUTES' ? 'Clave de rutas conectada' : 'Clave del mapa guardada'); shipSettings(); }
+    catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Conectar'; }
+  });
+  document.querySelectorAll('[data-mrm]').forEach(b => b.onclick = () => openModal('Quitar clave de Google', '<p>Se borra la clave de este sistema. El mapa y los botones de navegación siguen funcionando sin ella.</p>',
+    async () => { await api('apiMapsRemoveKey', S.token, b.dataset.mrm); await shipLoad(true); toast('Clave quitada'); shipSettings(); }, 'Quitar'));
 }
 
 /* ---------- Envío en el punto de venta ---------- */
