@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Suscripción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<script>window.NEXO_API_URL = 'https://script.google.com/macros/s/AKfycby5LWM73dCEKGmDvc1LJBrw_eQYuLRLcZUCm_XJwXJt365-TEtkeKhr1N4GfkWFfiLT/exec';</script>
+<script>window.NEXO_PARAMS = null;</script>
+<style>
+  :root { color-scheme: dark; --bg: #000000; --ink: #F5F5F5; --muted: #A3A3A3; --brand: #2F6FE4; --brand-ink: #FFFFFF; --line: #262626; --soft: #111111; --ok: #3FB27F; --bad: #E5484D; --warn: #E8B04A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.5 "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 18px 56px; }
+  .biz { color: var(--muted); font-size: 13px; margin: 0; }
+  h1 { font-size: clamp(26px, 7.5vw, 34px); line-height: 1.08; letter-spacing: -.02em; margin: 6px 0 8px; }
+  .lead { color: #D4D4D4; margin: 0 0 18px; }
+  .card { border: 1px solid var(--line); background: var(--soft); border-radius: 14px; padding: 16px; margin: 0 0 14px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 14px; }
+  .opt { position: relative; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt:has(input:checked) { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .opt b { font-size: 22px; letter-spacing: -.01em; }
+  .small { color: var(--muted); font-size: 13px; }
+  .save { color: var(--ok); font-size: 13px; }
+  label.f { display: block; font-size: 13px; color: #D4D4D4; margin: 10px 0 4px; }
+  input.i { width: 100%; height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #0B0B0B; color: var(--ink); padding: 0 12px; font: inherit; font-size: 16px; }
+  input.i:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .btn { display: block; width: 100%; text-align: center; min-height: 52px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); text-decoration: none;
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; line-height: 52px; padding: 0 16px; margin-top: 10px; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .row span:first-child { color: var(--muted); }
+  .tag { display: inline-block; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #1A1A1A; }
+  .tag.activa { color: var(--ok); } .tag.atrasada, .tag.pendiente { color: var(--warn); } .tag.cancelada { color: var(--bad); } .tag.prueba { color: #9DBBF2; }
+  .err { color: var(--bad); font-size: 14px; margin: 10px 0 0; min-height: 1em; }
+  .msg-c { text-align: center; color: var(--muted); padding-top: 30vh; }
+  .note { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; color: #D4D4D4; font-size: 14px; white-space: pre-line; }
+  .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px 0; }
+  .test { background: #3A2C10; color: #F3CF86; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 0 0 14px; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 26px; text-align: center; }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="msg-c">Cargando…</p></main>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var P = window.NEXO_PARAMS || {};
+  var qs = new URLSearchParams(location.search);
+  var planTok = P.p || qs.get('p') || '';
+  var subTok = P.s || qs.get('s') || '';
+  var esc = function (v) { return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fail = function (m) { app.innerHTML = '<p class="msg-c">' + esc(m) + '</p>'; };
+  var onGoogle = !!(window.google && google.script && google.script.run);
+  var CUR = 'USD', confirmCancel = false;
+
+  function call(fn, args) {
+    if (onGoogle) {
+      return new Promise(function (res) {
+        var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { res({ ok: false, error: (e && e.message) || 'No se pudo conectar.' }); });
+        r[fn].apply(r, args);
+      });
+    }
+    if (String(window.NEXO_API_URL).indexOf('http') !== 0) return Promise.resolve({ ok: false, error: 'Esta página no está configurada.' });
+    return fetch(window.NEXO_API_URL + '?rpc=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'No hay conexión. Revisa tu internet e intenta de nuevo.' }; });
+  }
+  var money = function (n) { try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: CUR }).format(n); } catch (e) { return '$' + Number(n).toFixed(2); } };
+  function go(url) {
+    if (!/^https:/.test(String(url || ''))) return;
+    try { window.top.location.href = url; } catch (e) { location.href = url; }
+  }
+
+  /* ---------- Suscribirse a un plan ---------- */
+
+  function drawPlan(d) {
+    CUR = d.currency || 'USD';
+    var p = d.plan;
+    document.title = p.name + ' · ' + d.business;
+    var yearly = p.price_year > 0;
+    var save = yearly ? Math.round(p.price * 12 - p.price_year) : 0;
+    var mLabel = { link: ['Enlace cada periodo', 'Te mandamos tu enlace para pagar cada vez' + (d.pay.btc ? ': tarjeta, bitcoin' : (d.pay.card ? ': tarjeta' : '')) + (d.pay.note ? ' o en el local' : '')], stripe: ['Tarjeta automática', 'Se cobra sola cada periodo'] };
+    app.innerHTML =
+      '<p class="biz">' + esc(d.business) + '</p>' +
+      '<h1>' + esc(p.name) + '</h1>' +
+      (p.description ? '<p class="lead">' + esc(p.description) + '</p>' : '') +
+      '<form id="f" novalidate>' +
+      (yearly
+        ? '<fieldset style="border:0;margin:0;padding:0"><legend class="small" style="margin-bottom:8px">Elige cómo pagar</legend><div class="opts">' +
+            '<label class="opt"><input type="radio" name="per" value="m" checked><span class="small">' + esc({ week: 'Semanal', month: 'Mensual', quarter: 'Trimestral', year: 'Anual' }[p.interval] || '') + '</span><b>' + esc(money(p.price)) + '</b><span class="small">' + esc(p.per) + '</span></label>' +
+            '<label class="opt"><input type="radio" name="per" value="y"><span class="small">Anual</span><b>' + esc(money(p.price_year)) + '</b>' + (save > 0 && p.interval === 'month' ? '<span class="save">Ahorras ' + esc(money(save)) + '</span>' : '<span class="small">al año</span>') + '</label>' +
+          '</div></fieldset>'
+        : '<div class="card"><b style="font-size:26px">' + esc(money(p.price)) + '</b> <span class="small">' + esc(p.per) + '</span></div>') +
+      (p.trial_days ? '<p class="small">Los primeros ' + p.trial_days + ' días son gratis.</p>' : '') +
+      (d.methods.length > 1
+        ? '<fieldset style="border:0;margin:0;padding:0"><legend class="small" style="margin:6px 0 8px">¿Cómo quieres pagar?</legend><div class="opts">' + d.methods.map(function (m, i) {
+            return '<label class="opt"><input type="radio" name="method" value="' + m + '"' + (i === 0 ? ' checked' : '') + '><span style="font-weight:600">' + esc(mLabel[m][0]) + '</span><span class="small">' + esc(mLabel[m][1]) + '</span></label>'; }).join('') + '</div></fieldset>'
+        : '<input type="hidden" name="method" value="' + esc(d.methods[0]) + '">') +
+      '<label class="f" for="nm">Nombre completo</label><input class="i" id="nm" name="name" autocomplete="name" required>' +
+      '<label class="f" for="em">Correo</label><input class="i" id="em" name="email" type="email" autocomplete="email" inputmode="email" required>' +
+      '<label class="f" for="ph">Teléfono (WhatsApp)</label><input class="i" id="ph" name="phone" type="tel" autocomplete="tel" inputmode="tel">' +
+      (p.ship
+        ? '<label class="f" for="ad">Dirección de entrega</label><input class="i" id="ad" name="address1" autocomplete="street-address" required>' +
+          '<div class="two"><div><label class="f" for="ci">Ciudad</label><input class="i" id="ci" name="city" autocomplete="address-level2" required></div>' +
+          '<div><label class="f" for="zp">Código postal</label><input class="i" id="zp" name="zip" autocomplete="postal-code"></div></div>'
+        : '') +
+      '<button class="btn" type="submit" id="go">Suscribirme</button>' +
+      '<p class="err" id="er" role="alert"></p>' +
+      '</form>' +
+      '<p class="foot">' + (p.cancel_self ? 'Puedes cancelar cuando quieras desde el enlace que te mandamos por correo.' : 'Para cancelar, comunícate con ' + esc(d.business) + '.') + '</p>';
+    var f = document.getElementById('f');
+    var btn = document.getElementById('go');
+    var label = function () {
+      var y = f.per && f.per.value === 'y';
+      btn.textContent = p.trial_days ? 'Empezar prueba gratis' : 'Suscribirme por ' + money(y ? p.price_year : p.price) + (y ? ' al año' : ' ' + p.per);
+    };
+    label();
+    Array.prototype.forEach.call(f.querySelectorAll('input[name=per]'), function (r) { r.onchange = label; });
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var er = document.getElementById('er');
+      er.textContent = '';
+      var info = { name: f.name.value, email: f.email.value, phone: f.phone.value, method: (f.method && f.method.value) || d.methods[0], yearly: !!(f.per && f.per.value === 'y') };
+      if (p.ship) { info.address1 = f.address1.value; info.city = f.city.value; info.zip = f.zip.value; }
+      if (!info.name.trim()) { er.textContent = 'Escribe tu nombre.'; f.name.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(info.email.trim())) { er.textContent = 'Escribe un correo válido.'; f.email.focus(); return; }
+      btn.disabled = true; btn.textContent = info.method === 'stripe' ? 'Abriendo el pago seguro…' : 'Guardando…';
+      call('apiSubPublicJoin', [planTok, info]).then(function (res) {
+        if (!res.ok) { btn.disabled = false; label(); er.textContent = res.error || 'No se pudo completar.'; return; }
+        go(res.data.url);
+      });
+    };
+  }
+
+  /* ---------- Mi suscripción ---------- */
+
+  function drawSub(d) {
+    CUR = d.currency || 'USD';
+    document.title = d.plan + ' · ' + d.business;
+    var rows = [];
+    if (d.status === 'prueba' && d.trial_end) rows.push(['Prueba gratis hasta', d.trial_end]);
+    if (d.status !== 'cancelada' && d.next && !d.due) rows.push([d.cancel_at_period_end ? 'Termina el' : 'Siguiente cobro', d.next]);
+    rows.push(['Forma de pago', d.method === 'stripe' ? 'Tarjeta automática' : 'Enlace cada periodo']);
+    app.innerHTML =
+      '<p class="biz">' + esc(d.business) + '</p>' +
+      '<h1>' + esc(d.plan) + '</h1>' +
+      '<p class="lead">' + esc(money(d.price)) + ' ' + esc(d.per) + ' · <span class="tag ' + esc(d.status) + '">' + esc(d.status_label) + '</span></p>' +
+      (d.is_test ? '<p class="test">Suscripción de prueba (modo de prueba de Stripe).</p>' : '') +
+      (d.due
+        ? '<div class="card"><div class="small">Por pagar</div><div style="font-size:30px;font-weight:700;letter-spacing:-.02em">' + esc(money(d.due.amount)) + '</div>' +
+            '<div class="small">' + esc(d.due.number) + '</div>' +
+            (d.pay.card ? '<button class="btn" data-act="pay_card">Pagar con tarjeta</button>' : '') +
+            (d.pay.btc ? '<button class="btn ' + (d.pay.card ? 'ghost' : '') + '" data-act="pay_btc">Pagar con bitcoin</button>' : '') +
+            (d.pay.note ? '<p class="small" style="margin:14px 0 4px">También puedes pagar así:</p><p class="note">' + esc(d.pay.note) + '</p>' : '') +
+          '</div>'
+        : '') +
+      '<div class="card">' + rows.map(function (r) { return '<div class="row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' +
+      (d.card ? '<button class="btn ghost" data-act="card">Cambiar mi tarjeta</button>' : '') +
+      (d.history.length ? '<div class="card" style="margin-top:14px"><div class="small" style="margin-bottom:4px">Pagos</div>' + d.history.map(function (h) {
+          return '<div class="row"><span>' + esc(h.date) + '</span><span>' + esc(money(h.total)) + '</span></div>'; }).join('') + '</div>' : '') +
+      (d.can_cancel
+        ? (confirmCancel
+            ? '<div class="card"><p style="margin:0 0 4px">¿Seguro que quieres cancelar?</p><p class="small" style="margin:0">' + (d.method === 'stripe' || d.history.length ? 'Sigues teniendo tu plan hasta el ' + esc(d.next) + '.' : 'Se cancela ahora.') + '</p>' +
+                '<button class="btn" data-act="cancel" style="background:#E5484D">Sí, cancelar</button><button class="btn ghost" data-act="back">No, seguir suscrito</button></div>'
+            : '<button class="link" data-act="ask">Cancelar mi suscripción</button>')
+        : '') +
+      '<p class="err" id="er" role="alert"></p>' +
+      '<p class="foot">Suscripción ' + esc(d.number) + (d.phone ? ' · ¿Dudas? ' + esc(d.business) + ' ' + esc(d.phone) : '') + '</p>';
+    Array.prototype.forEach.call(app.querySelectorAll('[data-act]'), function (b) {
+      b.onclick = function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'ask') { confirmCancel = true; drawSub(d); return; }
+        if (act === 'back') { confirmCancel = false; drawSub(d); return; }
+        var txt = b.textContent;
+        b.disabled = true; b.textContent = 'Un momento…';
+        call('apiSubPublicAction', [subTok, act]).then(function (res) {
+          if (!res.ok) { b.disabled = false; b.textContent = txt; document.getElementById('er').textContent = res.error || 'No se pudo completar.'; return; }
+          if (res.data && res.data.url) { go(res.data.url); return; }
+          confirmCancel = false; drawSub(res.data);
+        });
+      };
+    });
+  }
+
+  if (subTok) {
+    if (!/^[a-f0-9]{40}$/.test(subTok)) return fail('Este enlace no es válido.');
+    call('apiSubPublicGet', [subTok]).then(function (res) { if (!res.ok) return fail(res.error || 'No encontramos esta suscripción.'); drawSub(res.data); });
+  } else if (planTok) {
+    if (!/^[a-f0-9]{40}$/.test(planTok)) return fail('Este enlace no es válido.');
+    call('apiSubPublicPlan', [planTok]).then(function (res) { if (!res.ok) return fail(res.error || 'Este plan no está disponible.'); drawPlan(res.data); });
+  } else fail('Este enlace no es válido.');
+})();
+</script>
+</body>
+</html>
