@@ -115,27 +115,68 @@
   .side-pin { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 0; background: none; color: var(--side-ink); display: grid; place-items: center; cursor: pointer; }
   .side-pin:hover { background: var(--side-hover); color: #fff; }
   .side-pin:focus-visible { outline: 2px solid #2F6FE4; outline-offset: 1px; }
-  .side .foot .avatar { display: none; }
+  .side .foot .me { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 4px; margin: -4px; border-radius: 10px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .side .foot .me:hover { background: var(--side-hover); }
+  .side .foot .me .who { min-width: 0; display: flex; flex-direction: column; }
+  .side .foot .me .who b, .side .foot .me .who .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side .foot .avatar { flex: none; }
+  .av { display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none; color: #fff; font-weight: 600; line-height: 1; vertical-align: middle; }
+  .av { position: relative; }
+  .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .logo.img { background: transparent; overflow: hidden; }
+  .logo.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .auth .logo.img img { width: auto; height: 56px; max-width: 220px; }
+  .u-link { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .u-link:hover b { text-decoration: underline; text-underline-offset: 2px; }
+  .prof-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .prof-head h2 { margin: 0; font-size: 22px; }
+  .prof-head .tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .prof-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; margin: 20px 0 0; }
+  .prof-grid dt { font-size: 12px; color: var(--muted); }
+  .prof-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+  .emp-box { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .emp-box .bcw { background: #fff; border-radius: 8px; padding: 6px 10px; width: 220px; height: 64px; }
+  .emp-box .bcw svg { width: 100%; height: 100%; }
+  .emp-no { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  .emp-num { font-variant-numeric: tabular-nums; }
+  .att-wrap { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .att-wrap { grid-template-columns: 1fr; } }
+  .att-in { display: flex; gap: 8px; margin-top: 12px; }
+  .att-in input { flex: 1; min-width: 0; font-size: 18px; padding: 12px 14px; }
+  .att-hello { margin-top: 16px; border-radius: 14px; padding: 18px; display: flex; gap: 14px; align-items: center; background: var(--soft, rgba(127,127,127,.08)); min-height: 92px; }
+  .att-hello.in { outline: 2px solid #1f9d6b; }
+  .att-hello.out { outline: 2px solid #3b6fd8; }
+  .att-hello.miss { outline: 2px solid #c98a12; }
+  .att-hello h3 { margin: 0; font-size: 20px; }
+  .dot-on { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1f9d6b; margin-right: 6px; vertical-align: middle; }
+  .prof-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .prof-stats > div { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .prof-stats b { display: block; font-size: 20px; margin-top: 2px; }
+  .prof-act { list-style: none; margin: 8px 0 0; padding: 0; }
+  .prof-act li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .logo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+  .logo-prev { width: 64px; height: 64px; border-radius: 14px; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background: var(--side, #0b1220); color: #fff; }
+  .logo-prev img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-prev .tdz { width: 70%; }
   @media (min-width: 961px) {
     .shell { transition: grid-template-columns .2s ease; }
     .side { width: 248px; transition: width .2s ease, box-shadow .2s ease; z-index: 40; }
     .shell.mini { grid-template-columns: 68px 1fr; }
     .shell.mini .side { width: 68px; overflow-x: hidden; }
-    .shell.mini .side .nl, .shell.mini .side .pill, .shell.mini .side .foot > b, .shell.mini .side .foot > .muted, .shell.mini .side .foot .links { opacity: 0; transition: opacity .12s; }
+    .shell.mini .side .nl, .shell.mini .side .pill, .shell.mini .side .foot .who, .shell.mini .side .foot .links { opacity: 0; transition: opacity .12s; }
     .shell.mini .side .group { padding: 10px 12px 6px; }
     .shell.mini .side .group::before { content: ""; display: block; height: 1px; background: rgba(255, 255, 255, .08); margin: 0 2px; }
     .shell.mini .side .group .nl { position: absolute; }
     .shell.mini .side .brand { padding-left: 6px; padding-right: 0; }
     .shell.mini .side-pin { position: absolute; left: 6px; top: 4px; width: 32px; opacity: 0; }
     .shell.mini .side .foot { padding-left: 4px; padding-right: 4px; }
-    .shell.mini .side .foot .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--side-hover); color: #fff; font: 600 12px var(--font); margin-bottom: 2px; }
     .shell.mini .side:not(.rest):hover, .shell.mini .side:focus-within { width: 248px; box-shadow: 12px 0 32px rgba(0, 0, 0, .28); transition-delay: .12s; }
-    .shell.mini .side:not(.rest):hover .nl, .shell.mini .side:not(.rest):hover .pill, .shell.mini .side:not(.rest):hover .foot > b, .shell.mini .side:not(.rest):hover .foot > .muted, .shell.mini .side:not(.rest):hover .foot .links,
-    .shell.mini .side:focus-within .nl, .shell.mini .side:focus-within .pill, .shell.mini .side:focus-within .foot > b, .shell.mini .side:focus-within .foot > .muted, .shell.mini .side:focus-within .foot .links { opacity: 1; transition-delay: .18s; }
+    .shell.mini .side:not(.rest):hover .nl, .shell.mini .side:not(.rest):hover .pill, .shell.mini .side:not(.rest):hover .foot .who, .shell.mini .side:not(.rest):hover .foot .links,
+    .shell.mini .side:focus-within .nl, .shell.mini .side:focus-within .pill, .shell.mini .side:focus-within .foot .who, .shell.mini .side:focus-within .foot .links { opacity: 1; transition-delay: .18s; }
     .shell.mini .side:not(.rest):hover .group .nl, .shell.mini .side:focus-within .group .nl { position: static; }
     .shell.mini .side:not(.rest):hover .group::before, .shell.mini .side:focus-within .group::before { display: none; }
     .shell.mini .side:not(.rest):hover .side-pin, .shell.mini .side:focus-within .side-pin { position: static; opacity: 1; }
-    .shell.mini .side:not(.rest):hover .foot .avatar, .shell.mini .side:focus-within .foot .avatar { display: none; }
     .shell.mini .side:not(.rest):hover .brand, .shell.mini .side:focus-within .brand { padding-left: 10px; }
   }
   @media (max-width: 960px) { .side-pin { display: none; } }
@@ -667,6 +708,26 @@
     body.printing #printArea { display: block; }
     #printArea .lb-page { display: grid; box-sizing: border-box; page-break-after: always; break-after: page; overflow: hidden; }
     #printArea .lb-page:last-child { page-break-after: auto; break-after: auto; }
+    #printArea .bd-page { display: grid; justify-content: center; width: 8.5in; grid-template-columns: repeat(3, 2.125in); grid-auto-rows: 3.375in; gap: .25in; padding: .4in; box-sizing: border-box; page-break-after: always; break-after: page; }
+    #printArea .bd-page:last-child { page-break-after: auto; break-after: auto; }
+    #printArea .bd { width: 2.125in; height: 3.375in; box-sizing: border-box; border: 1px dashed #bbb; border-radius: .12in; padding: .14in; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: system-ui, sans-serif; color: #111; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #printArea .bd-top { height: .38in; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 9pt; width: 100%; }
+    #printArea .bd-top img { max-height: .38in; max-width: 1.4in; object-fit: contain; }
+    #printArea .bd-ph { width: 1.15in; height: 1.15in; border-radius: .04in; overflow: hidden; margin: .1in 0 .06in; background: #e8ebf0; display: flex; align-items: center; justify-content: center; font-size: 26pt; font-weight: 700; color: #556; position: relative; }
+    #printArea .bd-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #printArea .bd-name { font-size: 12pt; font-weight: 700; line-height: 1.15; }
+    #printArea .bd-title { font-size: 8pt; color: #555; margin-top: 2px; }
+    #printArea .bd-no { font-size: 8pt; margin-top: auto; color: #333; }
+    #printArea .bd-bc { width: 1.8in; height: .5in; margin-top: auto; }
+    #printArea .bd-bc svg { width: 100%; height: 100%; }
+    #printArea .bd-code { font-size: 7pt; letter-spacing: .06em; font-family: ui-monospace, monospace; }
+    #printArea .bd.back { justify-content: center; gap: .14in; border-style: dashed; }
+    #printArea .bd.blank { border-color: transparent; }
+    #printArea .bk-logo { width: 1.6in; height: 1.6in; display: flex; align-items: center; justify-content: center; }
+    #printArea .bk-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    #printArea .bk-logo .bk-mark { width: 1.2in; height: 1.2in; border-radius: .2in; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30pt; font-weight: 800; }
+    #printArea .bk-name { font-size: 11pt; font-weight: 700; }
+    #printArea .bk-note { font-size: 6.5pt; color: #555; line-height: 1.35; padding: 0 .05in; }
     #printArea .label { width: 100%; height: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #printArea.small .label .lb-name { font-size: 7.5pt; }
     #printArea.small .label .lb-meta { font-size: 6.5pt; }
@@ -859,6 +920,29 @@
   .rp-sum b { font: 600 20px/1.15 var(--display); }
   .rp-stops { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 8px; }
   .rp-link { margin-bottom: 12px; }
+  .sub-lead { margin: -6px 0 14px; }
+  .sub-kpis { margin-bottom: 14px; }
+  .form .full { grid-column: 1 / -1; }
+  .sub-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .sub-stats > div { background: var(--panel); padding: 10px 12px; display: grid; gap: 2px; }
+  .sub-stats span { font-size: 12px; color: var(--muted); }
+  .sub-stats b { font: 600 18px/1.2 var(--display); }
+  .sub-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; align-items: center; }
+  .sub-acts .note { flex-basis: 100%; margin: 0; }
+  .sub-ev summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .sub-ev ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .sub-ev li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .sub-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .sub-plan { display: grid; gap: 6px; align-content: start; }
+  .sub-plan.off { opacity: .65; }
+  .sub-plan-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sub-plan-h h3 { margin: 0; }
+  .sub-price { font: 600 24px/1.2 var(--display); }
+  .sub-plan-n { font-size: 13px; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .sub-methods { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .sub-methods legend { padding: 0; margin-bottom: 6px; }
+  .sub-m { align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  @media (max-width: 700px) { .sub-stats { grid-template-columns: minmax(0, 1fr); } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hm-range { margin: -6px 0 12px; }
   .hm-kpis { margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -1436,7 +1520,7 @@ async function start() {
 function renderLogin() {
   app().innerHTML = `
     <div class="center"><form class="auth" id="loginForm">
-      <div class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</div>
+      ${brandLogoHtml(cachedLogo())}
       <h1>Iniciar sesión</h1>
       <div class="muted">tedeze, el ERP + CRM para tu negocio</div>
       <div class="row"><label class="f">Correo</label><input class="input" name="email" type="email" autocomplete="username" required></div>
@@ -1462,7 +1546,7 @@ function renderLogin() {
 function renderPasswordChange(forced) {
   const html = `
     <form class="${forced ? 'auth' : ''}" id="pwdForm">
-      ${forced ? '<div class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</div><h1>Crea tu contraseña</h1><div class="muted">Por seguridad, cambia la contraseña temporal.</div>' : ''}
+      ${forced ? brandLogoHtml(cachedLogo()) + '<h1>Crea tu contraseña</h1><div class="muted">Por seguridad, cambia la contraseña temporal.</div>' : ''}
       <div class="row" style="margin-top:14px"><label class="f">Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div>
       <div class="row" style="margin-top:14px"><label class="f">Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" required><div class="hint">Mínimo 8 caracteres, con letras y números.</div></div>
       <div class="row" style="margin-top:14px"><label class="f">Repite la nueva contraseña</label><input class="input" name="again" type="password" autocomplete="new-password" required></div>
@@ -1514,11 +1598,13 @@ const NAV_ICONS = {
   shipping: '<path d="M2 6h12v10H2zM14 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   inventory: '<path d="M3 8h18v12H3zM2 4h20v4H2zM10 12h4"/>',
   pos: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>',
+  subscriptions: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   finance: '<path d="M12 3v18M17 7c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 9.5 2.6 9.5 7.4 0 2-2 3.3-5 3.3-2.4 0-4.2-.7-5-2.2"/>',
   marketing: '<path d="M3 10v4l13 5V5zM16 9a3 3 0 0 1 0 6M6 15l1.5 5h3L9 16"/>',
   integrations: '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
   users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  attendance: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7v6M10.5 7v6M13 7v6M16 7v6M8 17h8"/>',
   audit: '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 };
@@ -1540,14 +1626,14 @@ function renderShell() {
     ${can('leads:write') ? `<button class="fab" id="fab" aria-label="Acciones rápidas" aria-expanded="false">${ICONS.plus}</button>` : ''}
     <div class="shell ${sideMini() ? 'mini' : ''}" id="shell">
       <aside class="side" id="side" aria-label="Menú principal">
-        <div class="brand"><span class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</span><span class="nl">${esc(b.tenant.name)}</span>
+        <div class="brand"><span id="brandLogo">${brandLogoHtml(b.tenant.logo_url, true)}</span><span class="nl">${esc(b.tenant.name)}</span>
           <button type="button" class="side-pin" id="sidePin"></button></div>
         ${main}
         ${admin ? '<div class="group"><span class="nl">Administración</span></div>' + admin : ''}
         <div class="foot">
-          <span class="avatar" aria-hidden="true">${esc(initials)}</span>
-          <b>${esc(b.user.name)}</b><span class="muted">${esc(b.user.role_label)}</span>
-          <div class="links"><a id="themeLink" class="theme-btn"></a><a id="pwdLink">Contraseña</a><a id="outLink">Salir</a></div>
+          <button type="button" class="me" id="meBtn" aria-label="Mi perfil"><span class="avatar" id="meAvatar">${avatarHtml(b.user, 34)}</span>
+          <span class="who"><b>${esc(b.user.name)}</b><span class="muted">${esc(b.user.title || b.user.role_label)}</span></span></button>
+          <div class="links"><a id="profLink">Mi perfil</a><a id="themeLink" class="theme-btn"></a><a id="pwdLink">Contraseña</a><a id="outLink">Salir</a></div>
         </div>
       </aside>
       <main id="main"></main>
@@ -1574,6 +1660,9 @@ function renderShell() {
   $('#themeLink').onclick = () => { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); paintThemeLink(); };
   $('#pwdLink').onclick = () => renderPasswordChange(false);
   $('#outLink').onclick = logout;
+  $('#meBtn').onclick = () => openProfile(b.user.id);
+  $('#profLink').onclick = () => openProfile(b.user.id);
+  saveCachedLogo(b.tenant.logo_url);
   go(b.menu.some(m => m.id === S.view) ? S.view : b.menu.some(m => m.id === 'inicio') ? 'inicio' : (b.menu[0] || {}).id || 'inicio');
 }
 
@@ -1655,6 +1744,7 @@ function go(view) {
   if (m && m.soon) return viewSoon(m);
   if (view === 'inicio') return viewHome();
   if (view === 'users') return viewUsers();
+  if (view === 'attendance') return viewAttendance();
   if (view === 'sales') return viewSales();
   if (view === 'inventory') return viewInventory();
   if (view === 'pos') return viewPos();
@@ -1668,12 +1758,242 @@ function go(view) {
   if (view === 'notify') return viewNotify();
   if (view === 'marketing') return viewMarketing();
   if (view === 'agenda') return viewAgenda();
+  if (view === 'subscriptions') return viewSubscriptions();
   if (S.boot.entities[view]) return viewEntity(view);
   viewHome();
 }
 
 function pageHeader(title, actions) {
   return `<div class="top"><h2>${esc(title)}</h2><div>${actions || ''}</div></div>`;
+}
+
+/* ============================ Suscripciones ============================ */
+
+const SUBS = { tab: 'lista', f: { status: 'vigentes', q: '' }, plans: null, data: null };
+const SUB_TAG = { activa: 'pagada', prueba: 'prueba', atrasada: 'bajo', pendiente: 'nuevo', pausada: '', cancelada: 'cancelada' };
+function subsBase() { return ON_GOOGLE ? '' : new URL('suscribir.html', location.href).href.split('?')[0]; }
+
+async function viewSubscriptions() {
+  const main = $('#main');
+  const w = can('sales:write');
+  main.innerHTML = pageHeader('Suscripciones', w ? '<button class="btn" id="sbNewSub">Nueva suscripción</button><button class="btn primary" id="sbNewPlan">Nuevo plan</button>' : '') +
+    `<p class="muted sub-lead">Clientes que te pagan cada periodo: con tarjeta automática (Stripe) o con un enlace de pago que les llega cada vez.</p>` +
+    `<nav class="fin-tabs" role="tablist" aria-label="Secciones de suscripciones">${[['lista', 'Suscriptores'], ['planes', 'Planes']]
+      .map(t => `<button role="tab" class="fin-tab ${SUBS.tab === t[0] ? 'on' : ''}" aria-selected="${SUBS.tab === t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` +
+    '<div id="sbBody"><div class="empty">Cargando…</div></div>';
+  main.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { SUBS.tab = b.dataset.tab; viewSubscriptions(); });
+  if ($('#sbNewPlan')) $('#sbNewPlan').onclick = () => openPlanForm({});
+  if ($('#sbNewSub')) $('#sbNewSub').onclick = openSubForm;
+  if (SUBS.tab === 'planes') return subPlansDraw();
+  $('#sbBody').innerHTML = `
+    <div class="mk-kpis sub-kpis" id="sbKpis"></div>
+    <div class="toolbar">
+      <div class="chips" id="sbChips"></div>
+      <input class="input" id="sbQ" placeholder="Buscar por cliente, correo o plan" value="${esc(SUBS.f.q)}" aria-label="Buscar suscriptor">
+    </div>
+    <div class="card tablewrap" id="sbList"><div class="empty">Cargando…</div></div>`;
+  let tm = null;
+  $('#sbQ').oninput = ev => { clearTimeout(tm); tm = setTimeout(() => { if (!$('#sbQ')) return; SUBS.f.q = ev.target.value; subListDraw(); }, 250); };
+  subListDraw();
+}
+
+async function subListDraw() {
+  let d;
+  try { d = await api('apiSubList', S.token, { status: SUBS.f.status, q: SUBS.f.q, base: subsBase() }); }
+  catch (e) { if ($('#sbList')) $('#sbList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  if (S.view !== 'subscriptions' || !$('#sbList')) return;
+  SUBS.data = d;
+  const k = d.kpis, cur = d.currency;
+  $('#sbKpis').innerHTML = `
+    <div class="card pad kpi mk-kpi"><div class="l">Ingreso mensual recurrente</div><div class="v m">${esc(fmtMoney(k.mrr, cur))}</div><div class="mk-sub">de ${k.active} activa${k.active === 1 ? '' : 's'}</div></div>
+    <div class="card pad kpi mk-kpi"><div class="l">Activas</div><div class="v m">${k.active}</div><div class="mk-sub">${k.new_month} nueva${k.new_month === 1 ? '' : 's'} este mes</div></div>
+    <div class="card pad kpi mk-kpi"><div class="l">Pago atrasado</div><div class="v m">${k.late}</div><div class="mk-sub">${k.late ? esc(fmtMoney(k.owed, cur)) + ' por cobrar' : 'al día'}</div></div>
+    <div class="card pad kpi mk-kpi"><div class="l">Bajas este mes</div><div class="v m">${k.canceled_month}</div><div class="mk-sub">${k.churn}% de tus suscriptores</div></div>`;
+  const c = d.counts;
+  const chips = [['vigentes', 'Vigentes', (c.activa || 0) + (c.prueba || 0) + (c.atrasada || 0) + (c.pendiente || 0) + (c.pausada || 0)], ['activa', 'Activas', c.activa], ['atrasada', 'Pago atrasado', c.atrasada],
+    ['prueba', 'En prueba', c.prueba], ['pendiente', 'Sin primer pago', c.pendiente], ['pausada', 'Pausadas', c.pausada], ['cancelada', 'Canceladas', c.cancelada]].filter(x => x[0] === 'vigentes' || x[0] === SUBS.f.status || x[2]);
+  $('#sbChips').innerHTML = chips.map(x => `<button type="button" class="btn sm ${SUBS.f.status === x[0] ? 'primary' : ''}" data-st="${x[0]}" aria-pressed="${SUBS.f.status === x[0]}">${esc(x[1])} · ${x[2] || 0}</button>`).join('');
+  $('#sbChips').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { SUBS.f.status = b.dataset.st; subListDraw(); });
+  if (!d.rows.length) {
+    $('#sbList').innerHTML = `<div class="empty">${SUBS.f.q || SUBS.f.status !== 'vigentes' ? 'Sin resultados.' : 'Aún no tienes suscriptores. Crea un plan y comparte su enlace, o agrega una suscripción a mano.'}</div>`;
+    return;
+  }
+  $('#sbList').innerHTML = `<table><thead><tr><th>Cliente</th><th>Plan</th><th>Estado</th><th>Próximo cobro</th><th>Desde</th><th></th></tr></thead><tbody>${d.rows.map(r => `
+    <tr><td><b>${esc(r.customer_name)}</b><br><span class="muted sm">${esc(r.method === 'stripe' ? 'Tarjeta automática' : 'Enlace cada periodo')}${r.is_test ? ' · prueba' : ''}</span></td>
+      <td>${esc(r.plan_name)}<br><span class="muted sm">${esc(fmtMoney(r.price, r.currency))} ${esc(r.per)}</span></td>
+      <td><span class="tag ${SUB_TAG[r.status] || ''}">${esc(r.status_label)}</span>${r.cancel_at_period_end && r.status !== 'cancelada' ? '<br><span class="muted sm">Termina al fin del periodo</span>' : ''}${r.retry_at && r.method === 'stripe' && r.status === 'atrasada' ? '<br><span class="muted sm">Reintento: ' + esc(subDay(r.retry_at)) + '</span>' : ''}</td>
+      <td>${r.status === 'cancelada' ? '—' : r.open_sale_id ? '<span class="warn">Vencido ' + esc(subDay(r.period_end)) + '</span>' : esc(subDay(r.status === 'prueba' ? r.trial_end : r.period_end))}</td>
+      <td class="muted">${esc(subMonth(r.started_at))}</td>
+      <td class="actions"><button class="btn sm" data-sub="${esc(r.id)}">Ver</button></td></tr>`).join('')}</tbody></table>`;
+  $('#sbList').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => openSub(b.dataset.sub));
+}
+
+const subDay = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const subMonth = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es', { month: 'short', year: 'numeric' }); };
+
+async function openSub(id) {
+  openModal('Suscripción', '<div class="empty">Cargando…</div>', null, null, true);
+  let s;
+  try { s = await api('apiSubGet', S.token, id); } catch (e) { $('#modal .body').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; return; }
+  drawSub(s);
+}
+
+function drawSub(s) {
+  const body = $('#modal .body');
+  if (!body) return;
+  const head = $('#modal h3'); if (head) head.textContent = s.customer_name + ' · ' + s.number;
+  const w = can('sales:write'), cur = s.currency;
+  const live = s.status !== 'cancelada';
+  const alert = s.status === 'atrasada'
+    ? `<div class="note bad-note"><b>${s.method === 'stripe' ? 'Stripe no pudo cobrar' : 'El cobro sigue sin pagar'}.</b> ${s.method === 'stripe' ? (s.retry_at ? 'Stripe vuelve a intentar el ' + esc(subDay(s.retry_at)) + '. ' : '') + 'Mándale al cliente el enlace para cambiar su tarjeta.' : 'Le mandamos su enlace. Si pagó en el local o por transferencia, regístralo.'}</div>`
+    : s.status === 'pendiente' ? `<div class="note">${s.method === 'stripe' ? 'El cliente no terminó el pago en Stripe.' : 'Esperando el primer pago para activarla.'}</div>` : '';
+  const btns = [];
+  if (w && live && s.method === 'link' && s.open_sale_id) btns.push('<button class="btn primary" id="sbPay">Registrar pago</button>');
+  if (w && live && s.method === 'stripe' && s.status === 'atrasada') btns.push('<button class="btn primary" id="sbRetry">Cobrar ahora</button>');
+  if (w && live && s.method === 'stripe' && s.status !== 'pendiente') btns.push('<button class="btn" id="sbCard">Enlace para cambiar tarjeta</button>');
+  if (w && live) btns.push('<button class="btn" id="sbResend">Reenviar aviso al cliente</button>');
+  if (w && live && s.status !== 'pendiente') btns.push(`<button class="btn" id="sbPause">${s.status === 'pausada' ? 'Reanudar' : 'Pausar'}</button>`);
+  if (w && live && !s.cancel_at_period_end) btns.push('<button class="btn danger" id="sbCancel">Cancelar suscripción</button>');
+  body.innerHTML = `
+    ${alert}
+    <div class="sub-stats">
+      <div><span>Estado</span><b>${esc(s.status_label)}</b></div>
+      <div><span>Plan</span><b>${esc(fmtMoney(s.price, cur))}</b><span>${esc(s.plan_name)} · ${esc(s.per)}</span></div>
+      <div><span>Ha pagado en total</span><b>${esc(fmtMoney(s.paid_total, cur))}</b><span>${s.charges} cobro${s.charges === 1 ? '' : 's'}</span></div>
+    </div>
+    <div class="kv"><span>Forma de pago</span><b>${esc(s.method_label)}${s.is_test ? ' (prueba)' : ''}</b></div>
+    ${live ? `<div class="kv"><span>${s.cancel_at_period_end ? 'Termina el' : s.status === 'prueba' ? 'Prueba gratis hasta' : s.open_sale_id ? 'Cobro vencido desde' : 'Próximo cobro'}</span><b>${esc(subDay(s.status === 'prueba' ? s.trial_end : s.period_end))}</b></div>` : ''}
+    <div class="kv"><span>Correo</span><b>${esc(s.email || '—')}</b></div>
+    <div class="kv"><span>Teléfono</span><b>${esc(s.phone || '—')}</b></div>
+    ${s.address ? `<div class="kv"><span>Entrega en</span><b>${esc(s.address)}</b></div>` : ''}
+    <div class="kv"><span>Enlace del cliente</span><b><button type="button" class="linkbtn" id="sbCopy">Copiar enlace</button></b></div>
+    ${btns.length ? `<div class="sub-acts">${btns.join('')}</div>` : ''}
+    <h4 style="margin:18px 0 6px">Cobros</h4>
+    ${s.history.length ? `<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Venta</th><th>Estado</th><th class="num">Monto</th></tr></thead><tbody>${s.history.map(c => `
+      <tr><td>${esc(subDay(c.created_at))}</td><td><button type="button" class="linkbtn" data-sale="${esc(c.id)}">${esc(c.number)}</button></td><td><span class="tag ${esc(c.status)}">${esc(c.status)}</span></td><td class="num">${esc(fmtMoney(c.total, cur))}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">Todavía no hay cobros.</p>'}
+    <p class="muted sm">Cada cobro pagado es una venta normal: sale en Ventas, Finanzas, el Inicio y la ficha del cliente.</p>
+    ${s.events.length ? `<details class="sub-ev"><summary>Historial</summary><ul>${s.events.slice(0, 20).map(e => `<li><span>${esc(e.text)}</span><span class="muted sm">${fmtDate(e.at)}</span></li>`).join('')}</ul></details>` : ''}`;
+  const run = async (btn, fn, ok) => {
+    const t = btn.textContent; btn.disabled = true; btn.textContent = 'Un momento…';
+    try { const r = await fn(); if (ok) toast(ok); if (r && r.id) drawSub(r); subListDraw(); }
+    catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = t; }
+  };
+  $('#sbCopy').onclick = () => copyText(s.link, 'Enlace copiado');
+  body.querySelectorAll('[data-sale]').forEach(b => b.onclick = () => { closeModal(true); showSale(b.dataset.sale); });
+  if ($('#sbPay')) $('#sbPay').onclick = () => {
+    body.querySelector('.sub-acts').innerHTML = `<label class="f" for="sbPm">¿Cómo pagó?</label><div class="cash-row"><select class="input" id="sbPm"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta en el local</option><option value="otro">Otro</option></select><button class="btn primary" id="sbPayOk">Registrar ${esc(fmtMoney(s.price, cur))}</button></div>`;
+    $('#sbPayOk').onclick = ev => run(ev.target, () => api('apiSubPay', S.token, s.id, $('#sbPm').value), 'Pago registrado');
+  };
+  if ($('#sbRetry')) $('#sbRetry').onclick = ev => run(ev.target, () => api('apiSubRetry', S.token, s.id), 'Le pedimos a Stripe cobrar de nuevo');
+  if ($('#sbCard')) $('#sbCard').onclick = ev => run(ev.target, async () => { const r = await api('apiSubCardLink', S.token, s.id); copyText(r.url, 'Enlace para cambiar tarjeta copiado'); return null; });
+  if ($('#sbResend')) $('#sbResend').onclick = ev => run(ev.target, () => api('apiSubResend', S.token, s.id), 'Aviso enviado');
+  if ($('#sbPause')) $('#sbPause').onclick = ev => run(ev.target, () => api('apiSubPause', S.token, s.id, s.status !== 'pausada'), s.status === 'pausada' ? 'Reanudada' : 'Pausada');
+  if ($('#sbCancel')) $('#sbCancel').onclick = () => {
+    body.querySelector('.sub-acts').innerHTML = `<div class="note"><b>¿Cancelar esta suscripción?</b> ${s.charges ? 'Sigue activa hasta el ' + esc(subDay(s.period_end)) + ' y ya no se cobra.' : 'Se cancela ahora.'}</div>
+      <button class="btn danger" id="sbCancelOk">Sí, cancelar</button><button class="btn" id="sbCancelNo">No</button>`;
+    $('#sbCancelNo').onclick = () => drawSub(s);
+    $('#sbCancelOk').onclick = ev => run(ev.target, () => api('apiSubCancel', S.token, s.id), 'Suscripción cancelada');
+  };
+}
+
+/* ---------- Planes ---------- */
+
+async function subPlansDraw() {
+  let d;
+  try { d = await api('apiSubPlans', S.token, subsBase()); }
+  catch (e) { $('#sbBody').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; return; }
+  if (S.view !== 'subscriptions' || SUBS.tab !== 'planes') return;
+  SUBS.plans = d;
+  const w = can('sales:write');
+  const ML = { stripe: 'Tarjeta automática', link: 'Enlace cada periodo' };
+  $('#sbBody').innerHTML = d.plans.length ? `<div class="sub-plans">${d.plans.map(p => `
+    <section class="card pad sub-plan ${p.status !== 'activo' ? 'off' : ''}">
+      <div class="sub-plan-h"><h3>${esc(p.name)}</h3>${p.status !== 'activo' ? '<span class="tag">Inactivo</span>' : ''}</div>
+      <div class="sub-price">${esc(moneyIn(p.price))} <span class="muted">${esc(p.per)}</span></div>
+      ${p.price_year ? `<div class="muted sm">o ${esc(moneyIn(p.price_year))} al año</div>` : ''}
+      ${p.description ? `<p class="muted sm">${esc(p.description)}</p>` : ''}
+      <div class="muted sm">${p.methods.map(m => esc(ML[m] || m)).join(' · ')}${p.trial_days ? ' · ' + p.trial_days + ' días gratis' : ''}${p.on_charge === 'envio' ? ' · con envío' : ''}</div>
+      <div class="sub-plan-n"><b>${p.active}</b> suscriptor${p.active === 1 ? '' : 'es'} vigente${p.active === 1 ? '' : 's'}</div>
+      <div class="sub-acts">
+        ${p.status === 'activo' ? `<button class="btn sm primary" data-plink="${esc(p.id)}">Copiar enlace para suscribirse</button>` : ''}
+        ${w ? `<button class="btn sm" data-pedit="${esc(p.id)}">Editar</button>` : ''}
+      </div>
+    </section>`).join('')}</div>`
+    : `<div class="card empty">Crea tu primer plan: por ejemplo una membresía mensual, una caja de producto cada mes o tu servicio por suscripción.${w ? '<br><br><button class="btn primary" id="sbFirst">Nuevo plan</button>' : ''}</div>`;
+  if ($('#sbFirst')) $('#sbFirst').onclick = () => openPlanForm({});
+  $('#sbBody').querySelectorAll('[data-plink]').forEach(b => b.onclick = () => { const p = d.plans.find(x => x.id === b.dataset.plink); copyText(p.link, 'Enlace del plan copiado'); });
+  $('#sbBody').querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => openPlanForm(d.plans.find(x => x.id === b.dataset.pedit)));
+}
+
+async function openPlanForm(p) {
+  let info = SUBS.plans;
+  if (!info) { try { info = SUBS.plans = await api('apiSubPlans', S.token, subsBase()); } catch (e) { toast(e.message, true); return; } }
+  const m = p.methods || [info.stripe ? 'stripe' : 'link'];
+  const iv = info.intervals;
+  openModal(p.id ? 'Editar plan' : 'Nuevo plan de suscripción', `
+    <form id="plForm" class="form">
+      <div class="full"><label class="f" for="plName">Nombre *</label><input class="input" id="plName" name="name" required maxlength="120" value="${esc(p.name || '')}" placeholder="Ej.: Membresía mensual"></div>
+      <div><label class="f" for="plInt">Se cobra cada</label><select class="input" id="plInt" name="interval">${Object.keys(iv).map(k => `<option value="${k}" ${(p.interval || 'month') === k ? 'selected' : ''}>${esc(iv[k])}</option>`).join('')}</select></div>
+      <div><label class="f" for="plPrice">Precio por periodo *</label><input class="input" id="plPrice" name="price" type="number" min="0" step="0.01" required value="${p.price || ''}"></div>
+      <div id="plYearBox"><label class="f" for="plYear">Precio anual (opcional)</label><input class="input" id="plYear" name="price_year" type="number" min="0" step="0.01" value="${p.price_year || ''}"><span class="hint">El cliente elige pagar por periodo o por año.</span></div>
+      <div><label class="f" for="plTrial">Días de prueba gratis</label><input class="input" id="plTrial" name="trial_days" type="number" min="0" max="90" value="${p.trial_days || 0}"></div>
+      <div class="full"><label class="f" for="plDesc">Qué incluye (lo ve el cliente)</label><textarea class="input" id="plDesc" name="description" rows="2" maxlength="500">${esc(p.description || '')}</textarea></div>
+      <fieldset class="full sub-methods"><legend class="f">Cómo se cobra</legend>
+        <label class="chk sub-m"><input type="checkbox" name="m_stripe" ${m.indexOf('stripe') >= 0 ? 'checked' : ''} ${info.stripe ? '' : 'disabled'}> <span><b>Tarjeta automática (Stripe)</b><br><span class="muted sm">${info.stripe ? 'Se cobra sola cada periodo en tu cuenta de Stripe.' : 'Conecta Stripe en Integraciones para activarla.'}</span></span></label>
+        <label class="chk sub-m"><input type="checkbox" name="m_link" ${m.indexOf('link') >= 0 ? 'checked' : ''}> <span><b>Enlace cada periodo</b><br><span class="muted sm">tedeze le manda al cliente su enlace para pagar cada vez: ${[info.stripe ? 'tarjeta' : '', info.btc ? 'bitcoin' : '', 'en tu local o por transferencia'].filter(Boolean).join(', ')}.</span></span></label>
+        <span class="hint">Si marcas las dos, el cliente elige.</span>
+      </fieldset>
+      <div class="full"><label class="f" for="plNote">Cómo pagar en el local o por transferencia (opcional)</label><textarea class="input" id="plNote" name="pay_note" rows="2" maxlength="400" placeholder="Ej.: Transferencia a Banco X, cuenta 123. O paga en caja.">${esc(p.pay_note || '')}</textarea></div>
+      <div><label class="f" for="plCharge">Cada cobro pagado también</label><select class="input" id="plCharge" name="on_charge"><option value="venta">Solo registra la venta</option><option value="envio" ${p.on_charge === 'envio' ? 'selected' : ''}>Crea un envío (caja mensual)</option></select></div>
+      <div><label class="f" for="plStatus">Estado</label><select class="input" id="plStatus" name="status"><option value="activo">Activo</option><option value="inactivo" ${p.status === 'inactivo' ? 'selected' : ''}>Inactivo (no acepta nuevos)</option></select></div>
+      <label class="chk full"><input type="checkbox" name="cancel_self" ${p.cancel_self !== false ? 'checked' : ''}> El cliente puede cancelar solo desde su enlace</label>
+    </form>`, async () => {
+      const f = $('#plForm');
+      const methods = [f.m_stripe.checked && !f.m_stripe.disabled ? 'stripe' : '', f.m_link.checked ? 'link' : ''].filter(Boolean);
+      await api('apiSubPlanSave', S.token, { id: p.id || '', name: f.name.value, interval: f.interval.value, price: f.price.value, price_year: f.price_year.value, trial_days: f.trial_days.value,
+        description: f.description.value, methods: methods, pay_note: f.pay_note.value, on_charge: f.on_charge.value, status: f.status.value, cancel_self: f.cancel_self.checked });
+      SUBS.plans = null;
+      toast(p.id ? 'Plan guardado' : 'Plan creado. Copia su enlace para compartirlo.');
+      SUBS.tab = 'planes'; viewSubscriptions();
+    }, 'Guardar plan', true);
+  const syncYear = () => { $('#plYearBox').hidden = $('#plInt').value === 'year'; };
+  $('#plInt').onchange = syncYear; syncYear();
+}
+
+async function openSubForm() {
+  let info = SUBS.plans;
+  if (!info) { try { info = SUBS.plans = await api('apiSubPlans', S.token, subsBase()); } catch (e) { toast(e.message, true); return; } }
+  const plans = info.plans.filter(p => p.status === 'activo');
+  if (!plans.length) { toast('Primero crea un plan.', true); SUBS.tab = 'planes'; viewSubscriptions(); return; }
+  openModal('Nueva suscripción', `
+    <p class="muted" style="margin-top:0">Para un cliente que paga en tu local, o para mandarle el enlace de pago. Con tarjeta automática, el cliente pone su tarjeta en Stripe.</p>
+    <form id="nsForm" class="form">
+      <div class="full"><label class="f" for="nsPlan">Plan</label><select class="input" id="nsPlan" name="plan_id">${plans.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(moneyIn(p.price))} ${esc(p.per)}</option>`).join('')}</select></div>
+      <div class="full"><label class="f" for="nsName">Nombre del cliente *</label><input class="input" id="nsName" name="name" required maxlength="120"></div>
+      <div><label class="f" for="nsEmail">Correo *</label><input class="input" id="nsEmail" name="email" type="email" required></div>
+      <div><label class="f" for="nsPhone">Teléfono (WhatsApp)</label><input class="input" id="nsPhone" name="phone" type="tel"></div>
+      <div class="full" id="nsMBox"></div>
+      <div class="full" id="nsShip" hidden><label class="f" for="nsAddr">Dirección de entrega</label><input class="input" id="nsAddr" name="address1"><div class="two"><div><label class="f" for="nsCity">Ciudad</label><input class="input" id="nsCity" name="city"></div><div><label class="f" for="nsZip">Código postal</label><input class="input" id="nsZip" name="zip"></div></div></div>
+    </form><div id="nsOut"></div>`, async () => {
+      const f = $('#nsForm');
+      const r = await api('apiSubCreate', S.token, { plan_id: f.plan_id.value, name: f.name.value, email: f.email.value, phone: f.phone.value, method: f.method ? f.method.value : '',
+        address1: f.address1.value, city: f.city.value, zip: f.zip.value });
+      subListDraw();
+      setTimeout(() => {
+        openModal('Suscripción creada', `<p>${r.sub.method === 'stripe' ? 'Mándale este enlace al cliente para que ponga su tarjeta en Stripe:' : 'Le mandamos al cliente su primer cobro por correo' + (r.sub.phone ? ' y WhatsApp' : '') + '. Este es su enlace:'}</p>
+          <input class="input" readonly value="${esc(r.url)}" aria-label="Enlace del cliente"><div class="sub-acts" style="margin-top:10px"><button class="btn primary" id="nsCopy">Copiar enlace</button>${r.sub.method === 'link' ? '<button class="btn" id="nsOpen">Ver suscripción</button>' : ''}</div>`, null, null, true);
+        $('#nsCopy').onclick = () => copyText(r.url, 'Enlace copiado');
+        if ($('#nsOpen')) $('#nsOpen').onclick = () => openSub(r.sub.id);
+      }, 60);
+    }, 'Crear suscripción', true);
+  const syncPlan = () => {
+    const p = plans.find(x => x.id === $('#nsPlan').value);
+    const ML = { stripe: 'Tarjeta automática (Stripe)', link: 'Enlace cada periodo' };
+    $('#nsMBox').innerHTML = p.methods.length > 1 ? `<label class="f" for="nsM">Cómo se cobra</label><select class="input" id="nsM" name="method">${p.methods.map(m => `<option value="${m}">${ML[m]}</option>`).join('')}</select>` : `<input type="hidden" name="method" value="${p.methods[0]}">`;
+    $('#nsShip').hidden = p.on_charge !== 'envio';
+  };
+  $('#nsPlan').onchange = syncPlan; syncPlan();
 }
 
 /* ============================ Inicio ============================ */
@@ -1950,11 +2270,12 @@ function drawTable(key) {
   }
   const canW = can(def.resource + ':write'), canD = can(def.resource + ':delete');
   $('#list').innerHTML = `<table><thead><tr>${fields.map(f => `<th class="${f.format === 'money' ? 'num' : ''}">${esc(f.label)}</th>`).join('')}<th></th></tr></thead>
-    <tbody>${rows.map(r => `<tr>${fields.map(f => `<td class="${f.format === 'money' ? 'num' : ''}">${cell(f, r[f.name])}</td>`).join('')}
+    <tbody>${rows.map(r => `<tr>${fields.map((f, fi) => `<td class="${f.format === 'money' ? 'num' : ''}">${key === 'customers' && fi === 0 ? `<span class="u-link" style="cursor:default">${custAvatar(r, 30)}<span>${cell(f, r[f.name])}</span></span>` : cell(f, r[f.name])}</td>`).join('')}
       <td class="actions">${canW ? `<button class="btn sm" data-edit="${esc(r.id)}">Editar</button>` : `<button class="btn sm" data-edit="${esc(r.id)}">Ver</button>`}
       ${key === 'leads' && !r.customer_id && canW && can('customers:write') ? `<button class="btn sm" data-convert="${esc(r.id)}">Hacer cliente</button>` : ''}
       ${key === 'leads' && r.customer_id ? '<span class="tag activo">cliente</span>' : ''}
       ${canD ? `<button class="btn sm danger" data-del="${esc(r.id)}">Eliminar</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  if (key === 'customers') fillGravatars($('#list'));
   $('#list').querySelectorAll('[data-convert]').forEach(b => b.onclick = () => convertLead(S.rows.find(r => r.id === b.dataset.convert)));
   $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editRecord(key, S.rows.find(r => r.id === b.dataset.edit)));
   $('#list').querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteRecord(key, S.rows.find(r => r.id === b.dataset.del)));
@@ -1965,6 +2286,7 @@ function editRecord(key, rec, opts) {
   const def = S.boot.entities[key];
   const readOnly = !can(def.resource + ':write');
   const photo = key === 'products' ? { current: rec ? rec.image_url || '' : '' } : null;
+  const cphoto = key === 'customers' ? { current: rec ? rec.photo_url || '' : '' } : null;
   openForm({
     title: (rec ? (readOnly ? '' : 'Editar ') : 'Nuevo ') + def.singular,
     fields: def.fields, record: rec || opts.prefill, readOnly: readOnly,
@@ -1979,6 +2301,12 @@ function editRecord(key, rec, opts) {
         } catch (e) { toast('Se guardó el producto, pero no la foto: ' + e.message, true); }
         POS.cat = null;
       }
+      if (cphoto && !readOnly) {
+        try {
+          if (cphoto.data) saved = await apiT(60000, 'apiCustomerPhoto', S.token, saved.id, { mime: 'image/jpeg', data: cphoto.data });
+          else if (cphoto.remove && rec && rec.photo_url) saved = await api('apiCustomerPhotoRemove', S.token, saved.id);
+        } catch (e) { toast('Se guardó el cliente, pero no la foto: ' + e.message, true); }
+      }
       if (opts.onSaved) { opts.onSaved(saved); toast(rec ? 'Cambios guardados' : 'Registro creado'); return; }
       const i = S.rows.findIndex(r => r.id === saved.id);
       if (i >= 0) S.rows[i] = saved; else S.rows.unshift(saved);
@@ -1987,6 +2315,37 @@ function editRecord(key, rec, opts) {
     },
   });
   if (photo) mountProductPhoto(photo, readOnly);
+  if (cphoto) mountCustomerPhoto(cphoto, rec, readOnly);
+}
+
+/** Foto del cliente dentro de su ficha: la que suba tu equipo; si no hay, la de Gravatar ligada a su correo; si tampoco, sus iniciales. */
+function mountCustomerPhoto(photo, rec, readOnly) {
+  const form = $('#recForm');
+  if (!form) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'wide prod-photo';
+  form.insertBefore(wrap, form.firstChild);
+  const draw = () => {
+    const src = photo.preview || (photo.remove ? '' : photo.current);
+    const base = { name: (rec && rec.name) || (form.querySelector('[name=name]') || {}).value || '?', email: rec && rec.email, photo_url: src && /^https:/.test(src) ? src : '' };
+    wrap.innerHTML = `<div>${src && !/^https:/.test(src) ? `<span class="av" style="width:72px;height:72px"><img src="${esc(src)}" alt=""></span>` : custAvatar(base, 72)}</div>
+      <div class="pp-actions"><span class="f">Foto del cliente</span>
+        ${readOnly ? '' : `<div class="chips"><label class="btn sm" for="cpFile">${src ? 'Cambiar foto' : 'Subir o tomar foto'}</label><input type="file" id="cpFile" accept="image/*" hidden>
+          ${src ? '<button type="button" class="btn sm" id="cpDel">Quitar</button>' : ''}</div>`}
+        <span class="hint">Si no subes una, buscamos la foto pública ligada a su correo (Gravatar); si no tiene, se ven sus iniciales.${photo.data || photo.remove ? ' <b>Se aplica al guardar.</b>' : ''}</span>
+        ${rec && rec.wa_name ? `<span class="hint">Nombre en WhatsApp: <b>${esc(rec.wa_name)}</b></span>` : ''}</div>`;
+    fillGravatars(wrap);
+    if (readOnly) return;
+    $('#cpFile').onchange = async ev => {
+      const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('Elige una foto.', true); return; }
+      try { photo.data = await shrinkImageAs(f, 400, 'image/jpeg'); photo.preview = 'data:image/jpeg;base64,' + photo.data; photo.remove = false; draw(); }
+      catch (e) { toast(e.message, true); }
+    };
+    if ($('#cpDel')) $('#cpDel').onclick = () => { photo.data = ''; photo.preview = ''; photo.remove = true; draw(); };
+  };
+  draw();
 }
 
 /** Foto del producto dentro de su formulario: se sube al guardar. */
@@ -2144,20 +2503,23 @@ function showSecret(title, intro, secret) {
 
 async function viewUsers() {
   const main = $('#main');
-  main.innerHTML = pageHeader('Usuarios', can('users:write') ? '<button class="btn primary" id="newUser">+ Nuevo usuario</button>' : '') +
+  main.innerHTML = pageHeader('Usuarios', '<button class="btn" id="printAll">Imprimir gafetes</button>' + (can('users:write') ? '<button class="btn primary" id="newUser">+ Nuevo usuario</button>' : '')) +
     '<div class="card tablewrap" id="list"><div class="empty">Cargando…</div></div>';
   if ($('#newUser')) $('#newUser').onclick = () => editUser(null);
+  $('#printAll').onclick = () => printBadges((S.users || []).filter(u => u.status === 'activo' && u.badge_code));
   try { await apiFresh('apiUsers', [], u => { if (S.view !== 'users') return; S.users = u; drawUsers(); }); }
   catch (e) { $('#list').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
 }
 
 function drawUsers() {
   const w = can('users:write');
-  $('#list').innerHTML = `<table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
-    <tbody>${S.users.map(u => `<tr><td>${esc(u.name)}${u.id === S.boot.user.id ? ' <span class="muted">(tú)</span>' : ''}</td><td>${esc(u.email)}</td>
+  $('#list').innerHTML = `<table><thead><tr><th>Nombre</th><th>Nº empleado</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
+    <tbody>${S.users.map(u => `<tr><td><button type="button" class="u-link" data-prof="${esc(u.id)}">${avatarHtml(u, 30)}<span><b>${esc(u.name)}</b>${u.id === S.boot.user.id ? ' <span class="muted">(tú)</span>' : ''}${u.title ? '<br><span class="muted sm">' + esc(u.title) + '</span>' : ''}</span></button></td><td class="emp-num">${u.badge_code ? esc(empNo(u.badge_code)) : '<span class="muted">—</span>'}</td><td>${esc(u.email)}</td>
       <td>${esc(u.role_label)}</td><td><span class="tag ${esc(u.status)}">${esc(u.status)}</span>${u.must_change_password ? ' <span class="tag">clave temporal</span>' : ''}</td>
       <td class="muted">${u.last_login ? fmtDate(u.last_login) : 'Nunca'}</td>
-      <td class="actions">${w ? `<button class="btn sm" data-edit="${esc(u.id)}">Editar</button>${u.id !== S.boot.user.id ? `<button class="btn sm" data-reset="${esc(u.id)}">Nueva clave</button>` : ''}` : ''}</td></tr>`).join('')}</tbody></table>`;
+      <td class="actions">${u.badge_code ? `<button class="btn sm" data-badge="${esc(u.id)}">Gafete</button>` : ''}${w ? `<button class="btn sm" data-edit="${esc(u.id)}">Editar</button>${u.id !== S.boot.user.id ? `<button class="btn sm" data-reset="${esc(u.id)}">Nueva clave</button>` : ''}` : ''}</td></tr>`).join('')}</tbody></table>`;
+  $('#list').querySelectorAll('[data-prof]').forEach(b => b.onclick = () => openProfile(b.dataset.prof));
+  $('#list').querySelectorAll('[data-badge]').forEach(b => b.onclick = () => printBadges([S.users.find(u => u.id === b.dataset.badge)]));
   $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editUser(S.users.find(u => u.id === b.dataset.edit)));
   $('#list').querySelectorAll('[data-reset]').forEach(b => b.onclick = () => resetUser(S.users.find(u => u.id === b.dataset.reset)));
 }
@@ -2183,6 +2545,309 @@ function resetUser(u) {
     u.must_change_password = true; drawUsers();
     setTimeout(() => showSecret('Contraseña restablecida', `Nueva contraseña temporal para <b>${esc(u.email)}</b>:`, r.tempPassword), 0);
   }, 'Generar');
+}
+
+// ============================ Logo y perfiles ============================
+
+const AV_COLORS = ['#2f6fe4', '#7c4dff', '#0e9f6e', '#d97706', '#db2777', '#0891b2', '#4f46e5', '#b45309'];
+function avatarHtml(u, size) {
+  size = size || 32;
+  const name = String((u && u.name) || '?');
+  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px;background:${AV_COLORS[h % AV_COLORS.length]}`;
+  const url = u && /^https:\/\//.test(String(u.photo_url || '')) ? u.photo_url : '';
+  return `<span class="av" style="${st}" aria-hidden="true">${esc(ini)}${url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+
+function custAvatar(c, size) {
+  const html = avatarHtml({ name: c.name || c.company || '?', photo_url: c.photo_url }, size);
+  const em = String(c.email || '').trim().toLowerCase();
+  return !c.photo_url && /@/.test(em) ? html.replace('<span class="av"', `<span data-grav="${esc(em)}" class="av"`) : html;
+}
+
+const GRAV = {};
+async function gravHash(email) {
+  if (GRAV[email]) return GRAV[email];
+  if (!(window.crypto && crypto.subtle)) return '';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+  GRAV[email] = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return GRAV[email];
+}
+function fillGravatars(root) {
+  (root || document).querySelectorAll('[data-grav]').forEach(async el => {
+    const em = el.getAttribute('data-grav'); el.removeAttribute('data-grav');
+    try {
+      const h = await gravHash(em); if (!h) return;
+      const img = document.createElement('img');
+      img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => img.remove();
+      img.src = 'https:\/\/gravatar.com/avatar/' + h + '?s=160&d=404';
+      el.appendChild(img);
+    } catch (e) {}
+  });
+}
+
+function brandLogoHtml(url, small) {
+  if (url && /^https:\/\//.test(String(url))) return `<span class="logo img" role="img" aria-label="${esc((S.boot && S.boot.tenant && S.boot.tenant.name) || 'Logo')}"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer"></span>`;
+  return small ? `<span class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</span>` : `<div class="logo" role="img" aria-label="tedeze">${TDZ_MARK}</div>`;
+}
+function cachedLogo() { try { return localStorage.getItem('nx_logo') || ''; } catch (e) { return ''; } }
+function saveCachedLogo(url) { try { if (url) localStorage.setItem('nx_logo', url); else localStorage.removeItem('nx_logo'); } catch (e) {} }
+
+function shrinkImageAs(file, max, mime) {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(img.src);
+      ok(cv.toDataURL(mime, 0.86).split(',')[1]);
+    };
+    img.onerror = () => bad(new Error('No pude leer esa imagen.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function paintBrand() {
+  if ($('#brandLogo')) $('#brandLogo').innerHTML = brandLogoHtml(S.boot.tenant.logo_url, true);
+  saveCachedLogo(S.boot.tenant.logo_url);
+}
+
+function bindLogoCard() {
+  const prev = $('#logoPrev'); if (!prev) return;
+  const draw = () => {
+    const u = S.boot.tenant.logo_url;
+    prev.innerHTML = u ? `<img src="${esc(u)}" alt="Logo actual" referrerpolicy="no-referrer">` : TDZ_MARK;
+    $('#logoDel').hidden = !u;
+  };
+  draw();
+  $('#logoFile').onchange = async ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if (!f) return;
+    $('#logoMsg').textContent = 'Subiendo…';
+    try {
+      const png = f.type !== 'image/jpeg';
+      const data = await shrinkImageAs(f, 512, png ? 'image/png' : 'image/jpeg');
+      const t = await apiT(60000, 'apiTenantLogo', S.token, { mime: png ? 'image/png' : 'image/jpeg', data: data });
+      S.boot.tenant = Object.assign(S.boot.tenant, { logo_url: t.logo_url });
+      draw(); paintBrand(); $('#logoMsg').textContent = ''; toast('Logo actualizado');
+    } catch (e) { $('#logoMsg').textContent = e.message; }
+  };
+  $('#logoDel').onclick = () => openModal('Quitar logo', '<p>¿Quitar el logo de tu empresa? Volverá a verse el de tedeze.</p>', async () => {
+    const t = await api('apiTenantLogoRemove', S.token);
+    S.boot.tenant = Object.assign(S.boot.tenant, { logo_url: t.logo_url || '' });
+    draw(); paintBrand(); toast('Logo quitado');
+  }, 'Quitar');
+}
+
+function applyUserUpdate(u) {
+  if (S.users) { const i = S.users.findIndex(x => x.id === u.id); if (i >= 0) S.users[i] = u; if (S.view === 'users' && $('#list')) drawUsers(); }
+  if (u.id === S.boot.user.id) {
+    S.boot.user = Object.assign(S.boot.user, u);
+    if ($('#meAvatar')) $('#meAvatar').innerHTML = avatarHtml(S.boot.user, 34);
+    const who = document.querySelector('#meBtn .who');
+    if (who) who.innerHTML = `<b>${esc(S.boot.user.name)}</b><span class="muted">${esc(S.boot.user.title || S.boot.user.role_label)}</span>`;
+  }
+}
+
+async function openProfile(id) {
+  let p;
+  try { p = await api('apiProfile', S.token, id || null); } catch (e) { toast(e.message); return; }
+  const stats = p.sales ? `<div class="prof-stats"><div><span class="muted sm">Ventas este mes</span><b>${esc(String(p.sales.count))}</b></div><div><span class="muted sm">Vendido este mes</span><b>${esc(money(p.sales.total))}</b></div></div>` : '';
+  const act = p.activity && p.activity.length ? `<ul class="prof-act">${p.activity.map(a => `<li><span>${esc(actionLabel(a.action))} · ${esc(entityLabel(a.entity))}</span><span class="muted">${fmtDate(a.at)}</span></li>`).join('')}</ul>` : '<p class="muted">Todavía no hay actividad.</p>';
+  openModal(p.is_me ? 'Mi perfil' : 'Perfil', `
+    <div class="prof-head">${avatarHtml(p, 88)}
+      <div><h2>${esc(p.name)}</h2><div class="muted">${esc(p.title || p.role_label)}</div>
+        <div class="tags"><span class="tag">${esc(p.role_label)}</span><span class="tag ${esc(p.status)}">${esc(p.status)}</span></div></div></div>
+    ${p.can_edit ? `<div class="prof-btns"><label class="btn sm">${p.photo_url ? 'Cambiar foto' : 'Subir foto'}<input type="file" id="pfFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+      ${p.photo_url ? '<button type="button" class="btn sm" id="pfDel">Quitar foto</button>' : ''}
+      ${p.is_me ? '<button type="button" class="btn sm" id="pfEdit">Editar mis datos</button>' : ''}
+      ${!p.is_me && p.can_admin ? '<button type="button" class="btn sm" id="pfAdmin">Editar usuario</button>' : ''}<span class="muted sm" id="pfMsg"></span></div>` : ''}
+    <dl class="prof-grid">
+      <div><dt>Correo</dt><dd>${esc(p.email)}</dd></div>
+      <div><dt>Teléfono</dt><dd>${esc(p.phone || '—')}</dd></div>
+      <div><dt>Último acceso</dt><dd>${p.last_login ? fmtDate(p.last_login) : 'Nunca'}</dd></div>
+      <div><dt>En el equipo desde</dt><dd>${p.created_at ? fmtDate(p.created_at) : '—'}</dd></div>
+    </dl>
+    ${p.badge_code ? `<div class="emp-box"><div class="bcw">${barcodeSvg(p.badge_code)}</div>
+      <div><span class="muted sm">Número de empleado</span><div class="emp-no">${esc(empNo(p.badge_code))}</div>
+        <div class="muted sm">${p.attendance ? (p.attendance.hours_week ? esc(fmtHours(p.attendance.hours_week)) + ' esta semana · ' + p.attendance.days + (p.attendance.days === 1 ? ' día' : ' días') : 'Sin registros esta semana') : ''}</div>
+        <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="pfBadge">Imprimir gafete</button>${p.can_admin ? '<button type="button" class="btn sm" id="pfNewCode">Renovar código</button>' : ''}</div></div></div>` : ''}
+    ${stats}
+    <h4 style="margin:22px 0 0">Actividad reciente</h4>${act}`, null, null, true);
+  if ($('#pfBadge')) $('#pfBadge').onclick = () => printBadges([p]);
+  if ($('#pfNewCode')) $('#pfNewCode').onclick = () => {
+    closeModal(true);
+    setTimeout(() => openModal('Renovar código', `<p>Se le asigna a <b>${esc(p.name)}</b> un código nuevo y el gafete anterior deja de funcionar. Útil si se perdió o se dañó.</p><p class="muted">Su número de empleado se actualiza; recuerda imprimirle el gafete nuevo.</p>`, async () => {
+      const u = await api('apiBadgeRegenerate', S.token, p.id);
+      applyUserUpdate(u); toast('Código renovado'); reopen();
+    }, 'Renovar'), 0);
+  };
+  const reopen = () => setTimeout(() => openProfile(p.id), 0);
+  if ($('#pfFile')) $('#pfFile').onchange = async ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if (!f) return;
+    $('#pfMsg').textContent = 'Subiendo…';
+    try {
+      const data = await shrinkImageAs(f, 400, 'image/jpeg');
+      const u = await apiT(60000, 'apiUserPhoto', S.token, p.id, { mime: 'image/jpeg', data: data });
+      applyUserUpdate(u); closeModal(true); toast('Foto actualizada'); reopen();
+    } catch (e) { $('#pfMsg').textContent = e.message; }
+  };
+  if ($('#pfDel')) $('#pfDel').onclick = async () => {
+    try { const u = await api('apiUserPhotoRemove', S.token, p.id); applyUserUpdate(u); closeModal(true); toast('Foto quitada'); reopen(); }
+    catch (e) { $('#pfMsg').textContent = e.message; }
+  };
+  if ($('#pfEdit')) $('#pfEdit').onclick = () => {
+    closeModal(true);
+    const fields = S.boot.userFields.filter(f => ['name', 'title', 'phone'].indexOf(f.name) >= 0);
+    setTimeout(() => openForm({ title: 'Mis datos', fields: fields, record: p, onSave: async values => {
+      const u = await api('apiProfileSave', S.token, values);
+      applyUserUpdate(u); toast('Datos guardados'); reopen();
+    } }), 0);
+  };
+  if ($('#pfAdmin')) $('#pfAdmin').onclick = async () => {
+    closeModal(true);
+    if (!S.users) { try { S.users = await api('apiUsers', S.token); } catch (e) { toast(e.message); return; } }
+    const u = S.users.find(x => x.id === p.id) || p;
+    setTimeout(() => editUser(u), 0);
+  };
+}
+
+/* ============================ Número de empleado, gafetes y asistencia ============================ */
+
+function empNo(code) { const m = /^EMP-?(\d+)/i.exec(String(code || '')); return m ? m[1] : String(code || ''); }
+function fmtHours(h) { h = Number(h) || 0; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh + ' h' + (mm ? ' ' + mm + ' min' : ''); }
+function fmtClock(d) { try { return new Date(d).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+
+function badgeHtml(u) {
+  const t = (S.boot && S.boot.tenant) || {};
+  const ini = String(u.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const logo = t.logo_url && /^https:\/\//.test(t.logo_url) ? `<img src="${esc(t.logo_url)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(t.name || '')}</span>`;
+  const photo = u.photo_url && /^https:\/\//.test(u.photo_url) ? `<img src="${esc(u.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  return `<div class="bd"><div class="bd-top">${logo}</div><div class="bd-ph">${esc(ini)}${photo}</div>
+    <div class="bd-name">${esc(u.name)}</div><div class="bd-title">${esc(u.title || u.role_label || '')}</div>
+    <div class="bd-bc">${barcodeSvg(u.badge_code, { stretch: true })}</div><div class="bd-code">${esc(u.badge_code)}</div></div>`;
+}
+
+function badgeBackHtml() {
+  const t = (S.boot && S.boot.tenant) || {};
+  const name = t.name || '';
+  const ini = String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const logo = t.logo_url && /^https:\/\//.test(t.logo_url) ? `<img src="${esc(t.logo_url)}" alt="" referrerpolicy="no-referrer">` : `<span class="bk-mark">${esc(ini)}</span>`;
+  const contact = t.phone ? ' al ' + esc(t.phone) : '';
+  return `<div class="bd back"><div class="bk-logo">${logo}</div><div class="bk-name">${esc(name)}</div>
+    <div class="bk-note">Si encuentras este gafete, por favor devuélvelo a ${esc(name || 'la empresa')}${contact}. ¡Gracias!</div></div>`;
+}
+
+// Gafete tamaño tarjeta (CR80 vertical). Hasta 9 por hoja carta, con línea punteada para recortar.
+// Primero pregunta si va con reverso (logo de la empresa).
+function printBadges(list) {
+  list = (list || []).filter(u => u && u.badge_code);
+  if (!list.length) { toast('No hay gafetes para imprimir.'); return; }
+  openModal(list.length === 1 ? 'Imprimir gafete' : 'Imprimir ' + list.length + ' gafetes', `
+    <label class="check" style="padding-top:0"><input type="checkbox" id="bdBack" checked> Incluir reverso con el logo de la empresa</label>
+    <p class="muted sm">Imprime a doble cara y elige <b>voltear por el borde largo</b>. Las hojas del reverso ya vienen acomodadas para que cada logo caiga detrás de su gafete.</p>`,
+    async () => { const back = $('#bdBack').checked; setTimeout(() => doPrintBadges(list, back), 0); }, 'Imprimir');
+}
+
+function doPrintBadges(list, withBack) {
+  let html = '';
+  for (let i = 0; i < list.length; i += 9) {
+    const group = list.slice(i, i + 9);
+    html += `<div class="bd-page">${group.map(badgeHtml).join('')}</div>`;
+    if (withBack) {
+      // Al voltear por el borde largo, cada fila queda en espejo: la columna 1 cae detrás de la 3.
+      const rows = Math.ceil(group.length / 3), slots = [];
+      for (let r = 0; r < rows; r++) for (let col = 0; col < 3; col++) slots.push(r * 3 + (2 - col) < group.length ? badgeBackHtml() : '<div class="bd blank"></div>');
+      html += `<div class="bd-page">${slots.join('')}</div>`;
+    }
+  }
+  let area = $('#printArea');
+  if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+  area.innerHTML = html; area.className = 'badges';
+  let ps = $('#printPage');
+  if (!ps) { ps = document.createElement('style'); ps.id = 'printPage'; document.head.appendChild(ps); }
+  ps.textContent = '@page { size: letter; margin: 0; }';
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 300);
+}
+
+const ATT = { days: 7, data: null };
+
+async function viewAttendance() {
+  const main = $('#main');
+  main.innerHTML = pageHeader('Asistencia', `<select id="attDays" aria-label="Periodo"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="31">Últimos 31 días</option></select>`) + `
+    <div class="att-wrap">
+      <div class="card pad" id="attScan">
+        <h3 style="margin:0">Registrar llegada o salida</h3>
+        <p class="muted sm" style="margin:4px 0 0">Escanea el gafete o escribe tu número de empleado. La primera vez del día cuenta como llegada y la siguiente como salida.</p>
+        <form class="att-in" id="attForm" autocomplete="off"><input id="attCode" inputmode="text" placeholder="Nº de empleado o código" aria-label="Número de empleado o código del gafete"><button class="btn primary">Registrar</button></form>
+        <div style="margin-top:8px"><button type="button" class="btn" id="attCam">Usar la cámara</button></div>
+        <div class="att-hello" id="attHello" aria-live="polite"><span class="muted">Listo para registrar.</span></div>
+      </div>
+      <div>
+        <div class="card tablewrap" id="attPeople"><div class="empty">Cargando…</div></div>
+        <h4 style="margin:18px 0 8px">Registros recientes</h4>
+        <div class="card tablewrap" id="attRecent"><div class="empty">Cargando…</div></div>
+      </div>
+    </div>`;
+  $('#attDays').value = String(ATT.days);
+  $('#attDays').onchange = () => { ATT.days = Number($('#attDays').value); attLoad(); };
+  const input = $('#attCode');
+  $('#attForm').onsubmit = ev => { ev.preventDefault(); const v = input.value.trim(); input.value = ''; if (v) attScan(v, 'teclado'); input.focus(); };
+  $('#attCam').onclick = () => scanCamera({ title: 'Escanea tu gafete', continuous: true, onCode: async code => {
+    try { const r = await attScan(code, 'camara'); return { ok: true, label: attLine(r), short: r.user.name }; }
+    catch (e) { return { ok: false, label: e.message }; }
+  } }).then(() => input.focus());
+  setTimeout(() => input.focus(), 50);
+  attLoad();
+}
+
+function attLine(r) {
+  const first = String(r.user.name || '').split(/\s+/)[0];
+  if (r.repeated) return first + ', ya quedó registrado hace un momento.';
+  return r.type === 'entrada' ? '¡Hola, ' + first + '! Llegada registrada a las ' + fmtClock(r.at) + '.' : '¡Gracias por hoy, ' + first + '! Salida registrada a las ' + fmtClock(r.at) + '.';
+}
+
+async function attScan(code, method) {
+  const box = $('#attHello');
+  try {
+    const r = await api('apiAttendanceScan', S.token, code, method);
+    if (box) {
+      box.className = 'att-hello ' + (r.repeated ? '' : r.type === 'entrada' ? 'in' : 'out');
+      box.innerHTML = `${avatarHtml(r.user, 64)}<div><h3>${esc(attLine(r))}</h3><div class="muted sm">${r.hours_today ? 'Hoy lleva ' + esc(fmtHours(r.hours_today)) : 'Que tengas un buen día'}</div></div>`;
+    }
+    if (!r.repeated) beep(true);
+    attLoad();
+    return r;
+  } catch (e) {
+    if (box) { box.className = 'att-hello miss'; box.innerHTML = `<div><h3 style="font-size:16px">${esc(e.message)}</h3></div>`; }
+    beep(false);
+    throw e;
+  }
+}
+
+async function attLoad() {
+  let d;
+  try { d = await api('apiAttendanceReport', S.token, { days: ATT.days }); } catch (e) { if ($('#attPeople')) $('#attPeople').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  if (S.view !== 'attendance') return;
+  ATT.data = d;
+  if (!d.can_scan && $('#attScan')) $('#attScan').hidden = true;
+  const ppl = d.people.filter(p => p.status === 'activo' || p.hours);
+  $('#attPeople').innerHTML = ppl.length ? `<table><thead><tr><th>Persona</th><th>Hoy</th><th>${ATT.days === 1 ? 'Horas' : 'Horas en el periodo'}</th><th>Días</th></tr></thead><tbody>${ppl.map(p => `<tr>
+      <td><button type="button" class="u-link" data-prof="${esc(p.id)}">${avatarHtml(p, 28)}<span><b>${esc(p.name)}</b>${p.title ? '<br><span class="muted sm">' + esc(p.title) + '</span>' : ''}</span></button></td>
+      <td>${p.today ? (p.today.working ? '<span class="dot-on"></span>Desde las ' + esc(fmtClock(p.today.first_in)) : 'Salió a las ' + esc(fmtClock(p.today.last_out || p.today.first_in))) : '<span class="muted">—</span>'}</td>
+      <td class="emp-num">${p.hours ? esc(fmtHours(p.hours)) : '<span class="muted">—</span>'}</td><td class="emp-num">${p.days_worked || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">Todavía no hay nadie en el equipo.</div>';
+  $('#attPeople').querySelectorAll('[data-prof]').forEach(b => b.onclick = () => openProfile(b.dataset.prof));
+  $('#attRecent').innerHTML = d.recent.length ? `<table><thead><tr><th>Hora</th><th>Persona</th><th>Registro</th></tr></thead><tbody>${d.recent.map(r => `<tr>
+      <td class="muted">${fmtDate(r.at)}</td><td>${esc(r.name)}</td><td>${r.type === 'entrada' ? 'Llegada' : 'Salida'}${r.method === 'camara' ? ' <span class="muted sm">· cámara</span>' : ''}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">Aún no hay registros en este periodo. Cuando alguien escanee su gafete aparecerá aquí.</div>';
 }
 
 /* ============================ Auditoría ============================ */
@@ -2216,7 +2881,14 @@ function summarize(json) {
 
 function viewSettings() {
   const fields = S.boot.tenantFields;
-  $('#main').innerHTML = pageHeader('Ajustes de empresa') + `
+  $('#main').innerHTML = pageHeader('Ajustes de empresa') + (can('settings:write') ? `
+    <div class="card pad" style="max-width:720px;margin-bottom:16px">
+      <h3 style="margin:0">Logo de tu empresa</h3>
+      <p class="muted sm" style="margin:4px 0 0">Se ve en el menú y al iniciar sesión. Un PNG con fondo transparente se ve mejor.</p>
+      <div class="logo-row"><div class="logo-prev" id="logoPrev"></div>
+        <label class="btn">Subir logo<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button type="button" class="btn" id="logoDel">Quitar</button><span class="muted sm" id="logoMsg"></span></div>
+    </div>` : '') + `
     <div class="card pad" style="max-width:720px">
       <form class="form" id="tenantForm">${fields.map(f => fieldHtml(f, (S.boot.tenant[f.name] === '' || S.boot.tenant[f.name] === undefined) && f.default !== undefined ? f.default : S.boot.tenant[f.name], false)).join('')}</form>
       <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:16px">
@@ -2242,6 +2914,7 @@ function viewSettings() {
   if ($('#resetOpen')) $('#resetOpen').onclick = openReset;
   if ($('#ntOpen')) $('#ntOpen').onclick = () => { NTF.tab = 'avisos'; go('notify'); };
   if ($('#dteOpen')) $('#dteOpen').onclick = () => { DTE.tab = 'ajustes'; go('dte'); };
+  bindLogoCard();
   $('#tSave').onclick = async () => {
     const form = $('#tenantForm');
     if (!form.reportValidity()) return;
