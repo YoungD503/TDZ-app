@@ -149,6 +149,51 @@
   .att-hello.out { outline: 2px solid #3b6fd8; }
   .att-hello.miss { outline: 2px solid #c98a12; }
   .att-hello h3 { margin: 0; font-size: 20px; }
+  .att-wrap2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .att-wrap2 { grid-template-columns: 1fr; } }
+  body.kiosk-mode { overflow: hidden; }
+  .ki { position: fixed; inset: 0; background: #0F1B2D; color: #F3F6FB; display: flex; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .ki-left { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(28px, 6vh, 64px) clamp(24px, 4vw, 56px) clamp(28px, 6vh, 56px) clamp(28px, 6vw, 72px); min-width: 0; }
+  .ki-logo { width: min(260px, 60%); height: 110px; border: 0; border-radius: 16px; background: transparent; padding: 0; display: flex; align-items: center; justify-content: flex-start; color: #F3F6FB; font: 700 24px var(--display); cursor: default; -webkit-touch-callout: none; }
+  .ki-logo img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .ki-clock { font-size: clamp(64px, 11vw, 132px); font-weight: 700; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  .ki-clock small { font-size: .3em; font-weight: 600; color: #A9B7CC; margin-left: 12px; letter-spacing: 0; }
+  .ki-date { font-size: clamp(18px, 2.2vw, 26px); color: #A9B7CC; margin-top: 14px; }
+  .ki-hint { display: flex; align-items: center; gap: 12px; color: #A9B7CC; font-size: clamp(15px, 1.7vw, 20px); }
+  .ki-hint svg { color: #6F8BB3; flex: 0 0 auto; }
+  .ki-right { width: min(500px, 46vw); display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; padding: 4vh clamp(20px, 6vw, 72px) 4vh 0; }
+  .ki-display { height: clamp(64px, 11vh, 96px); border-radius: 20px; background: #182841; display: flex; align-items: center; justify-content: center; font-size: clamp(34px, 6vh, 52px); font-weight: 700; letter-spacing: .2em; color: #4C5F7C; }
+  .ki-display.on { color: #F3F6FB; }
+  .ki-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6vh; }
+  .ki-key { height: clamp(60px, 11vh, 92px); border-radius: 20px; border: 0; background: #182841; color: #F3F6FB; font: 700 clamp(26px, 4.4vh, 38px) var(--display); cursor: pointer; transition: transform .08s, background .15s; }
+  .ki-key:active { transform: scale(.96); background: #24364f; }
+  .ki-key.del { font-size: 20px; color: #A9B7CC; }
+  .ki-key.ok { background: #3D7BF0; color: #fff; font-size: 22px; }
+  .ki-key:focus-visible, .ki-btn:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+  .ki-result { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; text-align: center; padding: 24px; animation: kiPop .25s ease-out; overflow: auto; }
+  .ki-result[hidden] { display: none; }
+  .ki-result.in { background: #13795B; } .ki-result.out { background: #2F5FC4; } .ki-result.rep { background: #33435C; } .ki-result.miss { background: #8A5A0B; }
+  @keyframes kiPop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  .ki-av { width: clamp(110px, 18vh, 168px); height: clamp(110px, 18vh, 168px); border-radius: 28px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: clamp(42px, 7vh, 64px); font-weight: 800; position: relative; overflow: hidden; }
+  .ki-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ki-title { font-size: clamp(36px, 7vh, 64px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; max-width: 900px; }
+  .ki-sub { font-size: clamp(18px, 3vh, 28px); color: rgba(255,255,255,.88); }
+  .ki-list { width: min(560px, 90vw); background: rgba(0,0,0,.18); border-radius: 20px; padding: 14px 24px; text-align: left; }
+  .ki-list-h { font-size: 16px; font-weight: 700; color: rgba(255,255,255,.8); margin-bottom: 4px; }
+  .ki-row { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: clamp(18px, 2.6vh, 22px); }
+  .ki-row + .ki-row { border-top: 1px solid rgba(255,255,255,.18); }
+  .ki-row span:first-child { flex: 1; }
+  .ki-row em { font-style: normal; font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); }
+  .ki-row.new { font-weight: 800; } .ki-row.new em { background: #fff; color: #15233A; }
+  .ki-note { font-size: 17px; color: rgba(255,255,255,.82); }
+  .ki-btn { height: 52px; padding: 0 26px; border-radius: 14px; border: 0; background: #3D7BF0; color: #fff; font: 700 18px var(--display); cursor: pointer; }
+  .ki-btn.ghost { background: transparent; border: 2px solid rgba(255,255,255,.6); }
+  .ki-bar { position: absolute; left: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.55); width: 100%; animation: kiBar linear forwards; }
+  @keyframes kiBar { from { width: 100%; } to { width: 0; } }
+  .ki-msg { margin: auto; text-align: center; max-width: 560px; padding: 24px; color: #A9B7CC; font-size: 18px; }
+  .ki-msg h2 { color: #F3F6FB; font: 700 28px var(--display); margin: 0 0 10px; }
+  @media (max-width: 760px) { .ki { flex-direction: column; overflow: auto; } .ki-left { flex: 0 0 auto; gap: 18px; } .ki-right { width: auto; padding: 0 24px 28px; } .ki-hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ki-result { animation: none; } }
   .dot-on { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1f9d6b; margin-right: 6px; vertical-align: middle; }
   .prof-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
   .prof-stats > div { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
@@ -1319,7 +1364,7 @@ const SWR = { mem: null, busy: 0, prefetched: false };
 // Lecturas que se pueden guardar. Cualquier otra llamada (guardar, borrar, mover…) borra la memoria.
 const SWR_READS = new Set(['apiDashboard', 'apiList', 'apiSales', 'apiInventory', 'apiSubscribers', 'apiIntegrations', 'apiAudit', 'apiUsers',
   'apiFinOverview', 'apiFinExpenses', 'apiFinPayables', 'apiFinReceivables', 'apiFinMoney']);
-const NO_SIDE_EFFECTS = new Set(['apiLeadSources', 'apiQrList', 'apiInventoryLookup', 'apiInventoryProduct', 'apiInventoryHistory', 'apiSale',
+const NO_SIDE_EFFECTS = new Set(['apiKioskInfo', 'apiAttendanceReport', 'apiLeadSources', 'apiQrList', 'apiInventoryLookup', 'apiInventoryProduct', 'apiInventoryHistory', 'apiSale',
   'apiSaleRefundInfo', 'apiStockSyncStatus', 'apiBoot', 'apiPing', 'apiFinSettings', 'apiFinChart', 'apiFinSuppliers', 'apiFinExpense', 'apiFinRecurring',
   'apiFinIncome', 'apiFinBalance', 'apiFinCashFlow', 'apiFinJournal', 'apiFinLedger', 'apiFinTrial', 'apiTaxReport', 'apiTaxAnexo',
   'apiDteSettings', 'apiDteList', 'apiDteGet', 'apiDteDownload', 'apiShipList', 'apiShipGet', 'apiNotifyGet', 'apiNotifyHistory', 'apiPanorama', 'apiMktGet', 'apiMetaGet', 'apiAgendaGet', 'apiApptList', 'apiApptSlots', 'apiBtcGet', 'apiBtcForSale', 'apiBtcList']);
@@ -1492,6 +1537,7 @@ function endSession() {
 }
 
 async function start() {
+  if (kioskToken()) return renderKiosk();
   if (!S.token) return renderLogin();
   app().innerHTML = '<div class="center muted">Cargando…</div>';
   try {
@@ -2674,10 +2720,17 @@ async function openProfile(id) {
     ${p.badge_code ? `<div class="emp-box"><div class="bcw">${barcodeSvg(p.badge_code)}</div>
       <div><span class="muted sm">Número de empleado</span><div class="emp-no">${esc(empNo(p.badge_code))}</div>
         <div class="muted sm">${p.attendance ? (p.attendance.hours_week ? esc(fmtHours(p.attendance.hours_week)) + ' esta semana · ' + p.attendance.days + (p.attendance.days === 1 ? ' día' : ' días') : 'Sin registros esta semana') : ''}</div>
-        <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="pfBadge">Imprimir gafete</button>${p.can_admin ? '<button type="button" class="btn sm" id="pfNewCode">Renovar código</button>' : ''}</div></div></div>` : ''}
+        <div class="muted sm" style="margin-top:4px">Tarjeta NFC: ${p.nfc ? '<b>' + esc(p.nfc) + '</b>' : 'sin asignar'}</div>
+        <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="pfBadge">Imprimir gafete</button>${p.can_admin ? '<button type="button" class="btn sm" id="pfNewCode">Renovar código</button>' : ''}${can('attendance:edit') ? `<button type="button" class="btn sm" id="pfNfc">${p.nfc ? 'Cambiar tarjeta NFC' : 'Asignar tarjeta NFC'}</button>${p.nfc ? '<button type="button" class="btn sm" id="pfNfcDel">Quitar tarjeta</button>' : ''}` : ''}</div></div></div>` : ''}
+    ${p.attendance && p.attendance.recent && p.attendance.recent.length ? `<h4 style="margin:18px 0 0">${p.is_me ? 'Mis registros' : 'Registros recientes'}</h4><ul class="prof-act">${p.attendance.recent.map(r => `<li><span>${r.type === 'entrada' ? 'Llegada' : 'Salida'}${r.orig_at ? ' <span class="sm" style="color:#b7791f">· corregido por ' + esc(r.edited_by) + (r.reason ? ': ' + esc(r.reason) : '') + '</span>' : r.method === 'manual' ? ' <span class="sm" style="color:#b7791f">· agregado por ' + esc(r.edited_by) + '</span>' : ''}</span><span class="muted">${fmtDate(r.at)}</span></li>`).join('')}</ul>` : ''}
     ${stats}
     <h4 style="margin:22px 0 0">Actividad reciente</h4>${act}`, null, null, true);
   if ($('#pfBadge')) $('#pfBadge').onclick = () => printBadges([p]);
+  if ($('#pfNfc')) $('#pfNfc').onclick = () => { closeModal(true); setTimeout(() => nfcAssignModal(p, reopen), 0); };
+  if ($('#pfNfcDel')) $('#pfNfcDel').onclick = async () => {
+    try { const u = await api('apiNfcRemove', S.token, p.id); applyUserUpdate(u); closeModal(true); toast('Tarjeta quitada'); reopen(); }
+    catch (e) { $('#pfMsg') ? $('#pfMsg').textContent = e.message : toast(e.message, true); }
+  };
   if ($('#pfNewCode')) $('#pfNewCode').onclick = () => {
     closeModal(true);
     setTimeout(() => openModal('Renovar código', `<p>Se le asigna a <b>${esc(p.name)}</b> un código nuevo y el gafete anterior deja de funcionar. Útil si se perdió o se dañó.</p><p class="muted">Su número de empleado se actualiza; recuerda imprimirle el gafete nuevo.</p>`, async () => {
@@ -2720,7 +2773,7 @@ async function openProfile(id) {
 
 function empNo(code) { const m = /^EMP-?(\d+)/i.exec(String(code || '')); return m ? m[1] : String(code || ''); }
 function fmtHours(h) { h = Number(h) || 0; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh + ' h' + (mm ? ' ' + mm + ' min' : ''); }
-function fmtClock(d) { try { return new Date(d).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+function fmtClock(d) { const x = new Date(d); if (isNaN(x)) return ''; let h = x.getHours(); const ap = h < 12 ? 'a. m.' : 'p. m.'; h = h % 12 || 12; return h + ':' + String(x.getMinutes()).padStart(2, '0') + ' ' + ap; }
 
 function badgeHtml(u) {
   const t = (S.boot && S.boot.tenant) || {};
@@ -2778,34 +2831,123 @@ function doPrintBadges(list, withBack) {
 }
 
 const ATT = { days: 7, data: null };
+const pad2 = n => String(n).padStart(2, '0');
+const localDate = d => { d = new Date(d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const localTime = d => { d = new Date(d); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const ATT_VIA = { gafete: 'Gafete', teclado: 'Teclado', nfc: 'Tarjeta NFC', camara: 'Cámara', manual: 'Agregado por encargado', escaner: 'Lector' };
 
 async function viewAttendance() {
   const main = $('#main');
-  main.innerHTML = pageHeader('Asistencia', `<select id="attDays" aria-label="Periodo"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="31">Últimos 31 días</option></select>`) + `
-    <div class="att-wrap">
-      <div class="card pad" id="attScan">
-        <h3 style="margin:0">Registrar llegada o salida</h3>
-        <p class="muted sm" style="margin:4px 0 0">Escanea el gafete o escribe tu número de empleado. La primera vez del día cuenta como llegada y la siguiente como salida.</p>
-        <form class="att-in" id="attForm" autocomplete="off"><input id="attCode" inputmode="text" placeholder="Nº de empleado o código" aria-label="Número de empleado o código del gafete"><button class="btn primary">Registrar</button></form>
-        <div style="margin-top:8px"><button type="button" class="btn" id="attCam">Usar la cámara</button></div>
-        <div class="att-hello" id="attHello" aria-live="polite"><span class="muted">Listo para registrar.</span></div>
-      </div>
-      <div>
-        <div class="card tablewrap" id="attPeople"><div class="empty">Cargando…</div></div>
-        <h4 style="margin:18px 0 8px">Registros recientes</h4>
-        <div class="card tablewrap" id="attRecent"><div class="empty">Cargando…</div></div>
-      </div>
-    </div>`;
+  main.innerHTML = pageHeader('Asistencia', `<select id="attDays" class="input" style="width:auto" aria-label="Periodo"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="31">Últimos 31 días</option></select>
+      <button class="btn" id="attCsv">Descargar para nómina</button>
+      <button class="btn" id="attHere" hidden>Registrar aquí</button>
+      <button class="btn" id="attAdd" hidden>+ Agregar registro</button>
+      <button class="btn primary" id="attKiosk" hidden>Abrir modo checador</button>`) + `
+    <div class="grid kpis" id="attKpis"></div>
+    <div class="att-wrap2">
+      <div class="card tablewrap" id="attPeople"><div class="empty">Cargando…</div></div>
+      <div class="card tablewrap" id="attKiosks" hidden></div>
+    </div>
+    <h4 style="margin:18px 0 8px">Registros</h4>
+    <div class="card tablewrap" id="attRecent"><div class="empty">Cargando…</div></div>`;
   $('#attDays').value = String(ATT.days);
   $('#attDays').onchange = () => { ATT.days = Number($('#attDays').value); attLoad(); };
-  const input = $('#attCode');
-  $('#attForm').onsubmit = ev => { ev.preventDefault(); const v = input.value.trim(); input.value = ''; if (v) attScan(v, 'teclado'); input.focus(); };
-  $('#attCam').onclick = () => scanCamera({ title: 'Escanea tu gafete', continuous: true, onCode: async code => {
-    try { const r = await attScan(code, 'camara'); return { ok: true, label: attLine(r), short: r.user.name }; }
-    catch (e) { return { ok: false, label: e.message }; }
-  } }).then(() => input.focus());
-  setTimeout(() => input.focus(), 50);
+  $('#attCsv').onclick = attCsv;
+  $('#attHere').onclick = attHereModal;
+  $('#attAdd').onclick = () => attEditModal(null);
+  $('#attKiosk').onclick = kioskStartModal;
   attLoad();
+}
+
+async function attLoad() {
+  let d;
+  try { d = await api('apiAttendanceReport', S.token, { days: ATT.days }); } catch (e) { if ($('#attPeople')) $('#attPeople').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  if (S.view !== 'attendance') return;
+  ATT.data = d;
+  $('#attHere').hidden = !d.can_scan; $('#attAdd').hidden = !d.can_edit; $('#attKiosk').hidden = !d.can_edit;
+  const s = d.summary;
+  $('#attKpis').innerHTML = `<div class="card pad kpi"><div class="l">Trabajando ahora</div><div class="v">${s.working} <span class="muted" style="font-size:16px">de ${s.team}</span></div></div>
+    <div class="card pad kpi"><div class="l">Horas en el periodo</div><div class="v">${esc(fmtHours(s.hours))}</div></div>
+    <div class="card pad kpi"><div class="l">Salidas sin marcar</div><div class="v" style="${s.missing_out ? 'color:#b7791f' : ''}">${s.missing_out}</div>${s.missing_out ? '<div class="hint sm">Usa <b>+ Agregar registro</b> para completarlas</div>' : ''}</div>`;
+  const ppl = d.people.filter(p => p.status === 'activo' || p.hours);
+  $('#attPeople').innerHTML = ppl.length ? `<table><thead><tr><th>Persona</th><th>Hoy</th><th>${ATT.days === 1 ? 'Horas' : 'Horas en el periodo'}</th><th>Días</th></tr></thead><tbody>${ppl.map(p => `<tr>
+      <td><button type="button" class="u-link" data-prof="${esc(p.id)}">${avatarHtml(p, 28)}<span><b>${esc(p.name)}</b>${p.title ? '<br><span class="muted sm">' + esc(p.title) + '</span>' : ''}</span></button></td>
+      <td>${p.today ? (p.today.working ? '<span class="dot-on"></span>Desde las ' + esc(fmtClock(p.today.first_in)) : 'Salió a las ' + esc(fmtClock(p.today.last_out || p.today.first_in))) : p.missing_out.length ? '<span style="color:#b7791f">No marcó salida el ' + esc(fmtDay(p.missing_out[p.missing_out.length - 1])) + '</span>' : '<span class="muted">—</span>'}</td>
+      <td class="emp-num">${p.hours ? esc(fmtHours(p.hours)) : '<span class="muted">—</span>'}</td><td class="emp-num">${p.days_worked || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">Todavía no hay nadie en el equipo.</div>';
+  $('#attPeople').querySelectorAll('[data-prof]').forEach(b => b.onclick = () => openProfile(b.dataset.prof));
+  const ks = d.kiosks || [];
+  $('#attKiosks').hidden = !d.can_edit;
+  if (d.can_edit) {
+    $('#attKiosks').innerHTML = `<div style="padding:14px 16px 4px"><b>Tablets en modo checador</b></div>` + (ks.length ? `<table><tbody>${ks.map(k => `<tr><td><b>${esc(k.device)}</b><br><span class="muted sm">Activada por ${esc(k.by)} · ${fmtDate(k.created_at)}</span></td>
+        <td class="actions"><button class="btn sm" data-kx="${esc(k.id)}">Desactivar</button></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty" style="padding:14px 16px">Ninguna todavía. En la tablet de la entrada, entra con tu cuenta y usa <b>Abrir modo checador</b>.</div>');
+    $('#attKiosks').querySelectorAll('[data-kx]').forEach(b => b.onclick = () => openModal('Desactivar tablet', '<p>Esa tablet deja de registrar al instante y vuelve a pedir que un encargado la active.</p>', async () => {
+      await api('apiKioskRevoke', S.token, b.dataset.kx); toast('Tablet desactivada'); attLoad();
+    }, 'Desactivar'));
+  }
+  $('#attRecent').innerHTML = d.recent.length ? `<table><thead><tr><th>Fecha y hora</th><th>Persona</th><th>Registro</th><th>Desde</th>${d.can_edit ? '<th></th>' : ''}</tr></thead><tbody>${d.recent.map(r => `<tr>
+      <td>${fmtDate(r.at)}${r.orig_at ? `<div class="sm" style="color:#b7791f">Editado por ${esc(r.edited_by)} · antes ${esc(fmtDate(r.orig_at))}</div>` : r.method === 'manual' ? `<div class="sm" style="color:#b7791f">Agregado por ${esc(r.edited_by)}</div>` : ''}</td>
+      <td>${esc(r.name)}</td><td>${r.type === 'entrada' ? 'Llegada' : 'Salida'}</td>
+      <td class="muted">${esc(ATT_VIA[r.method] || r.method || '—')}${r.device ? ' · ' + esc(r.device) : ''}</td>
+      ${d.can_edit ? `<td class="actions"><button class="btn sm" data-ae="${esc(r.id)}">Editar</button></td>` : ''}</tr>`).join('')}</tbody></table>`
+    : '<div class="empty">Aún no hay registros en este periodo. Cuando alguien registre su llegada aparecerá aquí.</div>';
+  $('#attRecent').querySelectorAll('[data-ae]').forEach(b => b.onclick = () => attEditModal(d.recent.find(r => r.id === b.dataset.ae)));
+}
+
+function fmtDay(k) { try { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return k; } }
+
+// Corregir o agregar un registro (encargados). r = null → agregar.
+function attEditModal(r) {
+  const d = ATT.data || { people: [] };
+  const when = r ? new Date(r.at) : new Date();
+  const people = d.people.filter(p => p.status === 'activo');
+  openModal(r ? 'Editar registro' : 'Agregar registro', `<form class="form" id="aeForm">
+      ${r ? `<div class="wide"><b>${esc(r.name)}</b>${r.orig_at ? ` <span class="muted sm">· hora original ${esc(fmtDate(r.orig_at))}</span>` : ''}</div>`
+          : `<div class="wide"><label class="f" for="aeUser">Persona *</label><select class="input" id="aeUser" required>${people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>`}
+      <div><label class="f" for="aeType">Registro</label><select class="input" id="aeType"><option value="entrada">Llegada</option><option value="salida">Salida</option></select></div>
+      <div></div>
+      <div><label class="f" for="aeDate">Fecha *</label><input class="input" id="aeDate" type="date" required value="${localDate(when)}" max="${localDate(new Date())}"></div>
+      <div><label class="f" for="aeTime">Hora *</label><input class="input" id="aeTime" type="time" required value="${localTime(when)}"></div>
+      <div class="wide"><label class="f" for="aeWhy">Motivo del cambio *</label><textarea class="input" id="aeWhy" rows="2" required placeholder="${r ? 'Ej. Llegó a las 8:00, el lector falló' : 'Ej. Olvidó marcar su salida; salió a las 5:30'}"></textarea>
+        <div class="hint">Queda en el historial quién lo cambió, cuándo y la hora original. La persona lo ve en su perfil.</div></div>
+      ${r ? '<div class="wide"><button type="button" class="btn sm" id="aeDel">Eliminar este registro</button></div>' : ''}
+    </form>`, async () => {
+    if (!$('#aeForm').reportValidity()) throw new Error('Revisa los campos marcados.');
+    const at = new Date($('#aeDate').value + 'T' + $('#aeTime').value);
+    const data = { type: $('#aeType').value, clock_at: at.toISOString(), reason: $('#aeWhy').value };
+    if (r) await api('apiAttendanceEdit', S.token, r.id, data);
+    else { data.user_id = $('#aeUser').value; await api('apiAttendanceAdd', S.token, data); }
+    toast(r ? 'Registro corregido' : 'Registro agregado'); attLoad();
+  }, r ? 'Guardar cambio' : 'Agregar');
+  $('#aeType').value = r ? r.type : 'salida';
+  if ($('#aeDel')) $('#aeDel').onclick = () => {
+    const why = $('#aeWhy').value.trim();
+    if (why.length < 3) { $('#modalErr').textContent = 'Escribe el motivo antes de eliminar.'; $('#aeWhy').focus(); return; }
+    api('apiAttendanceRemove', S.token, r.id, why).then(() => { closeModal(true); toast('Registro eliminado'); attLoad(); }).catch(e => { $('#modalErr').textContent = e.message; });
+  };
+}
+
+// Registrar desde esta misma pantalla (para quien no tiene tablet en la entrada).
+function attHereModal() {
+  openModal('Registrar aquí', `<form id="ahForm" autocomplete="off"><label class="f" for="ahCode">Número de empleado, gafete o tarjeta</label>
+      <input class="input" id="ahCode" style="font-size:18px" placeholder="Ej. 7"></form>
+      <div style="margin-top:10px"><button type="button" class="btn sm" id="ahCam">Usar la cámara</button></div>
+      <div class="att-hello" id="attHello" aria-live="polite"><span class="muted">Escanea o escribe el número y presiona Enter.</span></div>`, null);
+  const go = async (v, m) => {
+    try {
+      const r = await api('apiAttendanceScan', S.token, v, m);
+      $('#attHello').className = 'att-hello ' + (r.repeated ? '' : r.type === 'entrada' ? 'in' : 'out');
+      $('#attHello').innerHTML = `${avatarHtml(r.user, 56)}<div><h3>${esc(attLine(r))}</h3><div class="muted sm">${r.punches.map(p => (p.type === 'entrada' ? 'Llegada ' : 'Salida ') + fmtClock(p.at)).join(' · ')}</div></div>`;
+      if (!r.repeated) beep(true);
+      attLoad();
+      return r;
+    } catch (e) { $('#attHello').className = 'att-hello miss'; $('#attHello').innerHTML = '<div><h3 style="font-size:16px">' + esc(e.message) + '</h3></div>'; beep(false); throw e; }
+  };
+  $('#ahForm').onsubmit = ev => { ev.preventDefault(); const v = $('#ahCode').value.trim(); $('#ahCode').value = ''; if (v) go(v).catch(() => {}); };
+  $('#ahCam').onclick = () => scanCamera({ title: 'Escanea el gafete', continuous: true, onCode: async code => {
+    try { const r = await go(code, 'camara'); return { ok: true, label: attLine(r), short: r.user.name }; } catch (e) { return { ok: false, label: e.message }; }
+  } });
 }
 
 function attLine(r) {
@@ -2814,40 +2956,219 @@ function attLine(r) {
   return r.type === 'entrada' ? '¡Hola, ' + first + '! Llegada registrada a las ' + fmtClock(r.at) + '.' : '¡Gracias por hoy, ' + first + '! Salida registrada a las ' + fmtClock(r.at) + '.';
 }
 
-async function attScan(code, method) {
-  const box = $('#attHello');
-  try {
-    const r = await api('apiAttendanceScan', S.token, code, method);
-    if (box) {
-      box.className = 'att-hello ' + (r.repeated ? '' : r.type === 'entrada' ? 'in' : 'out');
-      box.innerHTML = `${avatarHtml(r.user, 64)}<div><h3>${esc(attLine(r))}</h3><div class="muted sm">${r.hours_today ? 'Hoy lleva ' + esc(fmtHours(r.hours_today)) : 'Que tengas un buen día'}</div></div>`;
-    }
-    if (!r.repeated) beep(true);
-    attLoad();
-    return r;
-  } catch (e) {
-    if (box) { box.className = 'att-hello miss'; box.innerHTML = `<div><h3 style="font-size:16px">${esc(e.message)}</h3></div>`; }
-    beep(false);
-    throw e;
+async function attCsv() {
+  let d;
+  try { d = await api('apiAttendanceReport', S.token, { days: ATT.days, limit: 20000 }); } catch (e) { toast(e.message, true); return; }
+  const rows = d.recent.slice().reverse().map(r => [localDate(r.at), localTime(r.at), r.name, r.type === 'entrada' ? 'Llegada' : 'Salida', ATT_VIA[r.method] || r.method, r.orig_at ? 'Sí' : '', r.reason]);
+  rows.push([]); rows.push(['Totales', '', 'Persona', 'Horas', 'Días']);
+  d.people.filter(p => p.hours).forEach(p => rows.push(['', '', p.name, p.hours, p.days_worked]));
+  downloadCsv('asistencia-' + localDate(new Date()), ['Fecha', 'Hora', 'Persona', 'Registro', 'Desde', 'Editado', 'Motivo'], rows);
+}
+
+// Asignar tarjeta NFC: el lector en modo teclado escribe el número de la tarjeta en el campo (con Enter),
+// o en Android se usa el NFC del propio teléfono o tablet.
+function nfcAssignModal(p, done) {
+  const hasNfc = 'NDEFReader' in window;
+  openModal('Tarjeta NFC de ' + p.name, `<form id="nfForm" autocomplete="off">
+      <p>Acerca la tarjeta al lector. El número aparece aquí solo.</p>
+      <label class="f" for="nfUid">Número de la tarjeta</label><input class="input" id="nfUid" style="font-size:18px;letter-spacing:.05em" placeholder="Esperando la tarjeta…" required>
+      ${hasNfc ? '<div style="margin-top:10px"><button type="button" class="btn sm" id="nfPhone">Usar el NFC de este dispositivo</button> <span class="muted sm" id="nfMsg"></span></div>' : ''}
+      <p class="muted sm" style="margin-top:12px">Sirve cualquier lector USB o Bluetooth en modo teclado, con tarjetas de 13.56 MHz (NTAG o MIFARE) o de 125 kHz según el lector.</p>
+    </form>`, async () => {
+    const v = $('#nfUid').value.trim();
+    if (!v) throw new Error('Acerca la tarjeta al lector.');
+    const u = await api('apiNfcAssign', S.token, p.id, v);
+    applyUserUpdate(u); toast('Tarjeta asignada'); if (done) done();
+  }, 'Asignar');
+  if ($('#nfPhone')) $('#nfPhone').onclick = () => {
+    try {
+      const r = new NDEFReader();
+      $('#nfMsg').textContent = 'Acerca la tarjeta a la parte de atrás del dispositivo…';
+      r.scan().then(() => { r.onreading = ev => { if (ev.serialNumber) { $('#nfUid').value = ev.serialNumber; $('#nfMsg').textContent = 'Tarjeta leída'; beep(true); } }; })
+        .catch(e => { $('#nfMsg').textContent = 'No se pudo usar el NFC: ' + e.message; });
+    } catch (e) { $('#nfMsg').textContent = 'Este dispositivo no permite leer NFC aquí.'; }
+  };
+}
+
+// ---------- Modo checador: activar en esta tablet ----------
+
+function kioskStartModal() {
+  openModal('Abrir modo checador', `<p>Esta tablet quedará <b>solo para registrar llegadas y salidas</b>. No se verá ningún otro dato del negocio, y tu sesión se cerrará aquí.</p>
+    <form class="form" id="ksForm">
+      <div class="wide"><label class="f" for="ksName">Nombre de esta tablet</label><input class="input" id="ksName" value="Entrada principal" maxlength="40"><div class="hint">Aparece en cada registro.</div></div>
+      <div class="check wide"><input type="checkbox" id="ksSound" checked><label for="ksSound">Sonido al registrar</label></div>
+      <div class="check wide"><input type="checkbox" id="ksHours" checked><label for="ksHours">Mostrar las horas del día al salir</label></div>
+    </form>
+    <p class="muted sm">Para salir del modo checador: mantén presionado el logo 3 segundos y escribe tu número de empleado y tu contraseña. Solo administradores, gerentes y encargados de bodega pueden salir. También puedes desactivarla desde Asistencia en otro dispositivo.</p>`, async () => {
+    const r = await api('apiKioskStart', S.token, { device: $('#ksName').value, sound: $('#ksSound').checked, show_hours: $('#ksHours').checked });
+    kioskStore(r.token);
+    try { await api('apiLogout', S.token); } catch (e) { console.log('logout', e && e.message); }
+    S.token = null; S.boot = null; store.del('nx_token'); try { sessionStorage.removeItem('nx_boot'); } catch (e) {}
+    setTimeout(() => location.reload(), 50);
+  }, 'Activar en esta tablet');
+}
+
+// ---------- Pantalla del reloj checador ----------
+
+const KIOSK_KEY = 'nx_kiosk';
+function kioskToken() { try { return localStorage.getItem(KIOSK_KEY) || ''; } catch (e) { return ''; } }
+function kioskStore(t) { try { if (t) localStorage.setItem(KIOSK_KEY, t); else localStorage.removeItem(KIOSK_KEY); } catch (e) {} }
+const KI = { info: null, code: '', result: null, back: 0, tick: 0, idle: 0, lastKey: 0, nfc: false, busy: false };
+
+async function renderKiosk() {
+  document.body.classList.add('kiosk-mode');
+  app().innerHTML = '<div class="ki"><div class="ki-msg">Cargando…</div></div>';
+  try { KI.info = await api('apiKioskInfo', kioskToken()); }
+  catch (e) {
+    if (e.code === 'KIOSK' || e.code === 'AUTH') return kioskDead(e.message);
+    app().innerHTML = `<div class="ki"><div class="ki-msg">${esc(isNet(e) ? 'Sin conexión. Reintentando…' : e.message)}</div></div>`;
+    setTimeout(renderKiosk, 8000); return;
+  }
+  const t = KI.info.tenant;
+  const logo = t.logo_url ? `<img src="${esc(t.logo_url)}" alt="${esc(t.name)}" referrerpolicy="no-referrer">` : `<span>${esc(t.name || 'tedeze')}</span>`;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+  app().innerHTML = `<div class="ki">
+    <div class="ki-left">
+      <button type="button" class="ki-logo" id="kiLogo" aria-label="${esc(t.name || 'Logo')}">${logo}</button>
+      <div><div class="ki-clock"><span id="kiTime"></span><small id="kiAp"></small></div><div class="ki-date" id="kiDate"></div></div>
+      <div class="ki-hint"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg><span>Escanea tu gafete o escribe tu número</span></div>
+    </div>
+    <div class="ki-right">
+      <div class="ki-display" id="kiDisplay" role="status" aria-label="Número escrito">····</div>
+      <div class="ki-keys">${keys.map(k => `<button type="button" class="ki-key${k === 'ok' ? ' ok' : k === 'del' ? ' del' : ''}" data-k="${k}" aria-label="${k === 'del' ? 'Borrar' : k === 'ok' ? 'Registrar' : k}">${k === 'del' ? 'Borrar' : k === 'ok' ? 'Listo' : k}</button>`).join('')}</div>
+    </div>
+    <div class="ki-result" id="kiResult" hidden></div>
+  </div>`;
+  app().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kioskNfcStart(); kioskPress(b.dataset.k); });
+  // Mantener presionado el logo 3 segundos → salir del modo checador.
+  let hold = 0;
+  const lg = $('#kiLogo');
+  const down = () => { clearTimeout(hold); hold = setTimeout(kioskExitModal, 3000); };
+  const up = () => clearTimeout(hold);
+  lg.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lg.addEventListener(ev, up));
+  lg.addEventListener('contextmenu', ev => ev.preventDefault());
+  if (!KI.listening) { document.addEventListener('keydown', kioskKey, true); KI.listening = true; }
+  clearInterval(KI.tick); KI.tick = setInterval(kioskClock, 1000); kioskClock();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+}
+
+function kioskDead(msg) {
+  clearInterval(KI.tick);
+  app().innerHTML = `<div class="ki"><div class="ki-msg"><h2>Esta tablet necesita que un encargado la vuelva a activar</h2>
+    <p>${esc(msg && !/vuelva a activar/.test(msg) ? msg : 'Puede que la hayan desactivado desde Asistencia.')}</p>
+    <button type="button" class="ki-btn" id="kiLogin">Iniciar sesión</button></div></div>`;
+  $('#kiLogin').onclick = () => { kioskStore(''); document.body.classList.remove('kiosk-mode'); location.reload(); };
+}
+
+function kioskClock() {
+  const d = new Date();
+  let h = d.getHours(); const ap = h < 12 ? 'a. m.' : 'p. m.'; h = h % 12 || 12;
+  if ($('#kiTime')) $('#kiTime').textContent = h + ':' + pad2(d.getMinutes());
+  if ($('#kiAp')) $('#kiAp').textContent = ap;
+  const ds = d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  if ($('#kiDate')) $('#kiDate').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
+  // Lo escrito a medias se borra solo tras 20 s.
+  if (KI.code && Date.now() - KI.lastKey > 20000) { KI.code = ''; kioskShow(); }
+}
+
+function kioskShow() {
+  const el = $('#kiDisplay'); if (!el) return;
+  const c = KI.code;
+  el.textContent = !c ? '····' : /^\d{1,6}$/.test(c) ? c : '••••••';
+  el.classList.toggle('on', !!c);
+}
+
+function kioskPress(k) {
+  if (KI.result || KI.busy) return;
+  KI.lastKey = Date.now();
+  if (k === 'del') KI.code = KI.code.slice(0, -1);
+  else if (k === 'ok') { kioskSubmit(KI.code); return; }
+  else if (KI.code.length < 40) KI.code += k;
+  kioskShow();
+}
+
+// Lector USB/Bluetooth (código de barras o NFC en modo teclado): llegan teclas y un Enter.
+function kioskKey(ev) {
+  if (!document.body.classList.contains('kiosk-mode') || $('#modal')) return;
+  if (ev.key === 'Enter') { ev.preventDefault(); if (KI.result && KI.result.kind === 'miss') kioskClear(); kioskSubmit(KI.code); return; }
+  if (ev.key === 'Backspace') { ev.preventDefault(); kioskPress('del'); return; }
+  if (ev.key && ev.key.length === 1 && /[A-Za-z0-9\-:]/.test(ev.key)) {
+    ev.preventDefault();
+    if (KI.result && KI.result.kind === 'miss') kioskClear();
+    if (KI.result || KI.busy) return;
+    KI.lastKey = Date.now();
+    if (KI.code.length < 40) KI.code += ev.key;
+    kioskShow();
   }
 }
 
-async function attLoad() {
-  let d;
-  try { d = await api('apiAttendanceReport', S.token, { days: ATT.days }); } catch (e) { if ($('#attPeople')) $('#attPeople').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
-  if (S.view !== 'attendance') return;
-  ATT.data = d;
-  if (!d.can_scan && $('#attScan')) $('#attScan').hidden = true;
-  const ppl = d.people.filter(p => p.status === 'activo' || p.hours);
-  $('#attPeople').innerHTML = ppl.length ? `<table><thead><tr><th>Persona</th><th>Hoy</th><th>${ATT.days === 1 ? 'Horas' : 'Horas en el periodo'}</th><th>Días</th></tr></thead><tbody>${ppl.map(p => `<tr>
-      <td><button type="button" class="u-link" data-prof="${esc(p.id)}">${avatarHtml(p, 28)}<span><b>${esc(p.name)}</b>${p.title ? '<br><span class="muted sm">' + esc(p.title) + '</span>' : ''}</span></button></td>
-      <td>${p.today ? (p.today.working ? '<span class="dot-on"></span>Desde las ' + esc(fmtClock(p.today.first_in)) : 'Salió a las ' + esc(fmtClock(p.today.last_out || p.today.first_in))) : '<span class="muted">—</span>'}</td>
-      <td class="emp-num">${p.hours ? esc(fmtHours(p.hours)) : '<span class="muted">—</span>'}</td><td class="emp-num">${p.days_worked || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table>`
-    : '<div class="empty">Todavía no hay nadie en el equipo.</div>';
-  $('#attPeople').querySelectorAll('[data-prof]').forEach(b => b.onclick = () => openProfile(b.dataset.prof));
-  $('#attRecent').innerHTML = d.recent.length ? `<table><thead><tr><th>Hora</th><th>Persona</th><th>Registro</th></tr></thead><tbody>${d.recent.map(r => `<tr>
-      <td class="muted">${fmtDate(r.at)}</td><td>${esc(r.name)}</td><td>${r.type === 'entrada' ? 'Llegada' : 'Salida'}${r.method === 'camara' ? ' <span class="muted sm">· cámara</span>' : ''}</td></tr>`).join('')}</tbody></table>`
-    : '<div class="empty">Aún no hay registros en este periodo. Cuando alguien escanee su gafete aparecerá aquí.</div>';
+// NFC del propio dispositivo (Chrome en Android). Necesita un primer toque en la pantalla para arrancar.
+function kioskNfcStart() {
+  if (KI.nfc || !('NDEFReader' in window)) return;
+  KI.nfc = true;
+  try {
+    const r = new NDEFReader();
+    r.scan().then(() => { r.onreading = ev => { if (!KI.result && !KI.busy && ev.serialNumber) kioskSubmit(ev.serialNumber, 'nfc'); }; }).catch(() => { KI.nfc = false; });
+  } catch (e) { KI.nfc = false; }
+}
+
+async function kioskSubmit(code, method) {
+  code = String(code || '').trim();
+  if (!code || KI.busy) return;
+  KI.busy = true; KI.code = ''; kioskShow();
+  try {
+    const r = await api('apiAttendanceScan', kioskToken(), code, method || '');
+    kioskResult({ kind: r.repeated ? 'repeated' : r.type, r: r }, 7000);
+    if (KI.info.sound && !r.repeated) beep(true);
+  } catch (e) {
+    if (e.code === 'KIOSK' || e.code === 'AUTH') { KI.busy = false; return kioskDead(e.message); }
+    kioskResult({ kind: 'miss', msg: isNet(e) ? 'Sin conexión. Intenta de nuevo en un momento.' : e.message }, 3500);
+    if (KI.info.sound) beep(false);
+  } finally { KI.busy = false; }
+}
+
+function kioskClear() { clearTimeout(KI.back); KI.result = null; const el = $('#kiResult'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+
+function kioskResult(res, ms) {
+  KI.result = res;
+  const el = $('#kiResult'); if (!el) return;
+  const r = res.r, first = r ? String(r.user.name || '').split(/\s+/)[0] : '';
+  const ini = r ? String(r.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') : '';
+  const photo = r && r.user.photo_url ? `<img src="${esc(r.user.photo_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  let title, sub, cls;
+  if (res.kind === 'entrada') { cls = 'in'; title = '¡Hola, ' + first + '!'; sub = 'Llegada registrada a las ' + fmtClock(r.at); }
+  else if (res.kind === 'salida') { cls = 'out'; title = '¡Gracias por hoy, ' + first + '!'; sub = 'Salida registrada a las ' + fmtClock(r.at) + (KI.info.show_hours && r.hours_today ? ' · Hoy: ' + fmtHours(r.hours_today) : ''); }
+  else if (res.kind === 'repeated') { cls = 'rep'; title = first + ', ya quedó registrado'; sub = 'Tu ' + (r.type === 'entrada' ? 'llegada' : 'salida') + ' de las ' + fmtClock(r.at) + ' ya está guardada'; }
+  else if (res.kind === 'undone') { cls = 'rep'; title = 'Listo, no se guardó nada'; sub = 'Vuelve a escribir tu número o escanea tu gafete'; }
+  else { cls = 'miss'; title = res.msg || 'No encontramos ese número'; sub = 'Revísalo o pregúntale a tu encargado'; }
+  const list = r ? `<div class="ki-list"><div class="ki-list-h">Tus registros de hoy</div>${r.punches.map((p, i) => {
+      const isNew = !res.kind.match(/repeated/) && i === r.punches.length - 1;
+      return `<div class="ki-row${isNew ? ' new' : ''}"><span>${p.type === 'entrada' ? 'Llegada' : 'Salida'}</span><span>${esc(fmtClock(p.at))}</span><em>${isNew ? 'Nuevo' : p.edited ? 'Corregido' : 'Listo'}</em></div>`;
+    }).join('')}</div>
+    <div class="ki-note">¿Algo no está bien? Avísale a tu encargado para corregirlo.</div>
+    ${res.kind === 'entrada' || res.kind === 'salida' ? '<button type="button" class="ki-btn ghost" id="kiUndo">No soy yo, deshacer</button>' : ''}` : '';
+  el.className = 'ki-result ' + cls;
+  el.innerHTML = `${r ? `<div class="ki-av">${esc(ini)}${photo}</div>` : ''}<div class="ki-title">${esc(title)}</div><div class="ki-sub">${esc(sub)}</div>${list}<div class="ki-bar" style="animation-duration:${ms}ms"></div>`;
+  el.hidden = false;
+  if ($('#kiUndo')) $('#kiUndo').onclick = async () => {
+    clearTimeout(KI.back);
+    try { await api('apiAttendanceUndo', kioskToken(), r.id); kioskResult({ kind: 'undone' }, 3000); }
+    catch (e) { kioskResult({ kind: 'miss', msg: e.message }, 4000); }
+  };
+  clearTimeout(KI.back);
+  KI.back = setTimeout(kioskClear, ms);
+}
+
+function kioskExitModal() {
+  openModal('Salir del modo checador', `<form class="form" id="kxForm" autocomplete="off">
+      <div class="wide"><label class="f" for="kxWho">Tu número de empleado o correo</label><input class="input" id="kxWho" required></div>
+      <div class="wide"><label class="f" for="kxPw">Contraseña</label><input class="input" id="kxPw" type="password" required autocomplete="current-password"></div>
+    </form><p class="muted sm">Solo administradores, gerentes y encargados de bodega.</p>`, async () => {
+    if (!$('#kxForm').reportValidity()) throw new Error('Escribe tu número y tu contraseña.');
+    await api('apiKioskExit', kioskToken(), $('#kxWho').value, $('#kxPw').value);
+    kioskStore(''); clearInterval(KI.tick); document.body.classList.remove('kiosk-mode');
+    setTimeout(() => location.reload(), 30);
+  }, 'Salir');
 }
 
 /* ============================ Auditoría ============================ */
