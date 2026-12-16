@@ -3177,36 +3177,122 @@ function kioskExitModal() {
 
 /* ============================ Noticias (borradores para el sitio) ============================ */
 
-const NEWS = { st: null };
+const NEWS = { st: null, tab: '' };
 const NEWS_STATUS = { draft: 'Borrador', review: 'En revisión' };
+const NEWS_ROLE = { admin: 'Admin', editor: 'Editor', author: 'Autor' };
 
 async function viewNews() {
   const main = $('#main');
-  main.innerHTML = pageHeader('Noticias', '') + '<div id="newsBody"><div class="card pad empty">Cargando…</div></div>';
+  main.innerHTML = pageHeader('Noticias', '') + '<div class="chips" id="newsTabs" role="tablist" style="margin-bottom:12px"></div><div id="newsBody"><div class="card pad empty">Cargando…</div></div>';
   try { NEWS.st = await api('apiNewsStatus', S.token); } catch (e) { $('#newsBody').innerHTML = '<div class="card pad empty">' + esc(e.message) + '</div>'; return; }
+  if (!NEWS.tab) NEWS.tab = NEWS.st.sso ? 'panel' : NEWS.st.configured ? 'quick' : (NEWS.st.can_config ? 'conn' : 'panel');
   drawNews();
 }
 
 function drawNews() {
+  const st = NEWS.st;
+  if (!$('#newsTabs')) return;
+  const tabs = [['panel', 'Panel del sitio'], ['quick', 'Borrador rápido']].concat(st.can_config ? [['conn', 'Conexión']] : []);
+  $('#newsTabs').innerHTML = tabs.map(t => `<button type="button" role="tab" aria-selected="${NEWS.tab === t[0]}" class="btn sm${NEWS.tab === t[0] ? ' primary' : ''}" data-nt="${t[0]}">${t[1]}</button>`).join('');
+  $('#newsTabs').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { NEWS.tab = b.dataset.nt; drawNews(); });
+  if (NEWS.tab === 'conn') return drawNewsConn();
+  if (NEWS.tab === 'quick') return drawNewsQuick();
+  return drawNewsPanel();
+}
+
+// Panel del sitio dentro de tedeze, con un pase firmado de un solo uso
+async function drawNewsPanel() {
   const st = NEWS.st, body = $('#newsBody');
-  if (!body) return;
+  if (!st.sso) {
+    body.innerHTML = `<div class="card pad" style="max-width:720px"><h3 style="margin:0 0 6px">Panel del sitio de noticias</h3>
+      <p class="muted">${st.can_config ? 'Activa la entrada sin contraseña en la pestaña <b>Conexión</b> y aquí verás el panel completo del sitio.' : 'Un administrador debe activar la entrada sin contraseña para ver aquí el panel del sitio.'}</p></div>`;
+    return;
+  }
+  if (!st.role) {
+    body.innerHTML = '<div class="card pad" style="max-width:720px"><p class="muted">Tu usuario no tiene acceso a Noticias. Un administrador puede dártelo en <b>Usuarios</b>, en "Acceso a Noticias".</p></div>';
+    return;
+  }
+  body.innerHTML = `<div class="card" style="overflow:hidden">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)">
+        <span class="dot-on"></span><span class="sm" style="flex:1 1 260px">Panel de <b>${esc(st.site.replace(/^https:\/\//, ''))}</b> · entras como <b>${esc(st.author)} (${esc(NEWS_ROLE[st.role] || st.role)})</b>, sin token ni contraseña</span>
+        <button type="button" class="btn sm" id="nwReload">Recargar</button><button type="button" class="btn sm" id="nwTab">Abrir en otra pestaña</button>
+      </div>
+      <div id="nwFrameBox" style="height:calc(100vh - 230px);min-height:560px;background:var(--bg)"><div class="empty" style="padding:30px">Entrando al panel…</div></div>
+    </div>
+    <p class="muted sm" style="margin-top:8px">Si el panel no aparece aquí, usa <b>Abrir en otra pestaña</b>: algunos navegadores no permiten iniciar sesión dentro de otra página.</p>`;
+  const load = async () => {
+    try {
+      const r = await api('apiNewsSso', S.token, { embed: true });
+      if (NEWS.tab !== 'panel' || !$('#nwFrameBox')) return;
+      $('#nwFrameBox').innerHTML = '';
+      const f = document.createElement('iframe');
+      f.src = r.url; f.title = 'Panel del sitio de noticias'; f.referrerPolicy = 'no-referrer';
+      f.style.cssText = 'width:100%;height:100%;border:0;display:block';
+      $('#nwFrameBox').appendChild(f);
+    } catch (e) { if ($('#nwFrameBox')) $('#nwFrameBox').innerHTML = '<div class="empty" style="padding:30px">' + esc(e.message) + '</div>'; }
+  };
+  $('#nwReload').onclick = load;
+  $('#nwTab').onclick = async () => {
+    const w = window.open('', '_blank');
+    try { const r = await api('apiNewsSso', S.token, {}); if (w) { w.opener = null; w.location.href = r.url; } else location.href = r.url; }
+    catch (e) { if (w) w.close(); toast(e.message, true); }
+  };
+  load();
+}
+
+// Conexión: entrada sin contraseña (clave compartida) y llave para borradores
+function drawNewsConn() {
+  const st = NEWS.st, body = $('#newsBody');
+  body.innerHTML = `<div class="news-wrap">
+    <div class="card pad">
+      <h3 style="margin:0 0 6px">Entrada sin contraseña al panel</h3>
+      <p class="muted sm">tedeze firma un pase de un solo uso que vence en 2 minutos, con el nombre, correo y rol de cada persona. El sitio lo comprueba con esta clave, que solo conocen los dos sistemas.</p>
+      ${st.sso ? `<p><span class="dot-on"></span><b>Activada</b></p><div class="prof-btns"><button type="button" class="btn sm" id="nwSsoChange">Cambiar clave</button><button type="button" class="btn sm" id="nwSsoOff">Desactivar</button></div>` : ''}
+      <form class="form" id="nwSsoForm" autocomplete="off" style="margin-top:10px${st.sso ? ';display:none' : ''}">
+        <div class="wide"><label class="f" for="nwSso">Clave compartida (64 letras y números)</label><input class="input" id="nwSso" type="password" autocomplete="off" required>
+          <div class="hint">Es la misma que guardaste en el sitio como <b>TEDEZE_SSO_SECRET</b>. Se guarda en las Propiedades del Script (fuera de la hoja y del navegador) y no se vuelve a mostrar.</div></div>
+        <div class="wide"><button class="btn primary">Guardar clave</button> <span class="err" id="nwSsoErr" role="alert"></span></div>
+      </form>
+      <p class="muted sm" style="margin-top:12px">Quién entra: los administradores como Admin, y cada persona según su <b>Acceso a Noticias</b> en Usuarios (Autor o Editor). Si cambias ese acceso o desactivas a alguien, su sesión en el panel se cierra.</p>
+    </div>
+    <div class="card pad">
+      <h3 style="margin:0 0 6px">Llave para borradores rápidos</h3>
+      <p class="muted sm">Para la pestaña Borrador rápido. Solo crea borradores; nunca publica.</p>
+      ${st.configured ? `<p><span class="dot-on"></span><b>Conectada</b> a ${esc(st.site.replace(/^https:\/\//, ''))}</p><div class="prof-btns"><button type="button" class="btn sm" id="nwPing">Probar</button><button type="button" class="btn sm" id="nwOff">Desconectar</button></div>`
+        : `<form class="form" id="nwCfg" autocomplete="off">
+          <div class="wide"><label class="f" for="nwKey">Llave limitada (empieza con tdz_)</label><input class="input" id="nwKey" type="password" autocomplete="off" required placeholder="tdz_…">
+            <div class="hint">Créala en el panel del sitio, en <b>Llaves para otros sistemas</b>.</div></div>
+          <div class="wide"><label class="f" for="nwUrl">Dirección para crear borradores</label><input class="input" id="nwUrl" value="${esc(st.endpoint)}" required></div>
+          <div class="wide"><button class="btn primary">Conectar y probar</button> <span class="err" id="nwErr" role="alert"></span></div>
+        </form>`}
+    </div>
+  </div>`;
+  if ($('#nwSsoChange')) $('#nwSsoChange').onclick = () => { $('#nwSsoForm').style.display = ''; $('#nwSso').focus(); };
+  if ($('#nwSsoOff')) $('#nwSsoOff').onclick = () => openModal('Desactivar la entrada sin contraseña', '<p>Nadie podrá abrir el panel del sitio desde tedeze hasta que vuelvas a guardar la clave. Tu ADMIN_TOKEN y la llave de borradores siguen igual.</p>', async () => {
+    NEWS.st = await api('apiNewsSsoRemove', S.token); toast('Entrada sin contraseña desactivada'); drawNews();
+  }, 'Desactivar');
+  $('#nwSsoForm').onsubmit = async ev => {
+    ev.preventDefault(); $('#nwSsoErr').textContent = '';
+    try { NEWS.st = await api('apiNewsSsoSave', S.token, { secret: $('#nwSso').value }); toast('Clave guardada'); NEWS.tab = 'panel'; drawNews(); }
+    catch (e) { $('#nwSsoErr').textContent = e.message; }
+  };
+  if ($('#nwCfg')) $('#nwCfg').onsubmit = async ev => {
+    ev.preventDefault(); $('#nwErr').textContent = '';
+    const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Probando…';
+    try { NEWS.st = await api('apiNewsConfig', S.token, { key: $('#nwKey').value, endpoint: $('#nwUrl').value }); toast('Sitio conectado'); drawNews(); }
+    catch (e) { $('#nwErr').textContent = e.message; btn.disabled = false; btn.textContent = 'Conectar y probar'; }
+  };
+  if ($('#nwPing')) $('#nwPing').onclick = async () => { try { await api('apiNewsPing', S.token); toast('La conexión funciona'); } catch (e) { toast(e.message, true); } };
+  if ($('#nwOff')) $('#nwOff').onclick = () => openModal('Desconectar la llave', '<p>Se borra la llave de tedeze y nadie podrá mandar borradores rápidos desde aquí. Si ya no la usarás, revócala también en el panel del sitio.</p>', async () => {
+    NEWS.st = await api('apiNewsConfigRemove', S.token); toast('Llave desconectada'); drawNews();
+  }, 'Desconectar');
+}
+
+// Borrador rápido con la llave limitada
+function drawNewsQuick() {
+  const st = NEWS.st, body = $('#newsBody');
   if (!st.configured) {
-    body.innerHTML = `<div class="card pad" style="max-width:720px">
-      <h3 style="margin:0 0 6px">Conecta tu sitio de noticias</h3>
-      <p class="muted">Desde aquí tu equipo podrá escribir artículos para la sección Exclusivo de tu sitio. Llegan como <b>borrador o en revisión</b>: nada se publica sin que tú o un editor lo apruebe en el panel del sitio.</p>
-      ${st.can_config ? `<form class="form" id="nwCfg" autocomplete="off">
-        <div class="wide"><label class="f" for="nwKey">Llave limitada (empieza con tdz_)</label><input class="input" id="nwKey" type="password" autocomplete="off" required placeholder="tdz_…">
-          <div class="hint">Créala en el panel del sitio, en <b>Llaves para otros sistemas</b>, y pégala aquí. Se guarda en las Propiedades del Script (fuera de la hoja y del navegador) y no se vuelve a mostrar.</div></div>
-        <div class="wide"><label class="f" for="nwUrl">Dirección para crear borradores</label><input class="input" id="nwUrl" value="${esc(st.endpoint)}" required></div>
-        <div class="wide"><button class="btn primary">Conectar y probar</button> <span class="err" id="nwErr" role="alert"></span></div>
-      </form>` : '<p class="muted">Pídele a un administrador que conecte la llave del sitio.</p>'}
-    </div>`;
-    if ($('#nwCfg')) $('#nwCfg').onsubmit = async ev => {
-      ev.preventDefault(); $('#nwErr').textContent = '';
-      const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Probando…';
-      try { NEWS.st = await api('apiNewsConfig', S.token, { key: $('#nwKey').value, endpoint: $('#nwUrl').value }); toast('Sitio conectado'); drawNews(); }
-      catch (e) { $('#nwErr').textContent = e.message; btn.disabled = false; btn.textContent = 'Conectar y probar'; }
-    };
+    body.innerHTML = `<div class="card pad" style="max-width:720px"><p class="muted">${st.can_config ? 'Conecta la llave para borradores en la pestaña <b>Conexión</b>.' : 'Un administrador debe conectar la llave del sitio.'}</p></div>`;
     return;
   }
   body.innerHTML = `<div class="news-wrap">
@@ -3221,14 +3307,7 @@ function drawNews() {
         <div class="wide" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="nwSend">Mandar al sitio</button><span class="err" id="nwErr2" role="alert"></span></div>
       </form>
     </div>
-    <div>
-      <div class="card pad" style="margin-bottom:14px">
-        <div style="display:flex;align-items:center;gap:8px"><span class="dot-on"></span><b style="flex:1">Conectado a ${esc(st.site.replace(/^https:\/\//, ''))}</b></div>
-        <p class="muted sm" style="margin:6px 0 10px">Los artículos llegan al panel del sitio. Allí un editor los revisa y los publica.</p>
-        <div class="prof-btns"><button class="btn sm" id="nwPing">Probar conexión</button>${st.can_config ? '<button class="btn sm" id="nwOff">Desconectar</button>' : ''}<a class="btn sm" href="${esc(st.site)}/panel" target="_blank" rel="noopener">Abrir panel del sitio</a></div>
-      </div>
-      <div class="card tablewrap" id="nwList"></div>
-    </div>
+    <div class="card tablewrap" id="nwList"></div>
   </div>`;
   drawNewsList();
   const x = $('#nwX'), cnt = () => { $('#nwCount').textContent = x.value.trim().length.toLocaleString('es'); };
@@ -3245,10 +3324,6 @@ function drawNews() {
     } catch (e) { $('#nwErr2').textContent = e.message; }
     btn.disabled = false; btn.textContent = 'Mandar al sitio';
   };
-  $('#nwPing').onclick = async () => { try { await api('apiNewsPing', S.token); toast('La conexión funciona'); } catch (e) { toast(e.message, true); } };
-  if ($('#nwOff')) $('#nwOff').onclick = () => openModal('Desconectar el sitio', '<p>Se borra la llave de tedeze y nadie podrá mandar borradores desde aquí. Si ya no la usarás, revócala también en el panel del sitio.</p>', async () => {
-    NEWS.st = await api('apiNewsConfigRemove', S.token); toast('Sitio desconectado'); drawNews();
-  }, 'Desconectar');
 }
 
 function drawNewsList() {
