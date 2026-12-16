@@ -149,6 +149,8 @@
   .att-hello.out { outline: 2px solid #3b6fd8; }
   .att-hello.miss { outline: 2px solid #c98a12; }
   .att-hello h3 { margin: 0; font-size: 20px; }
+  .news-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .news-wrap { grid-template-columns: 1fr; } }
   .att-wrap2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
   @media (max-width: 960px) { .att-wrap2 { grid-template-columns: 1fr; } }
   body.kiosk-mode { overflow: hidden; }
@@ -1648,6 +1650,7 @@ const NAV_ICONS = {
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   finance: '<path d="M12 3v18M17 7c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 9.5 2.6 9.5 7.4 0 2-2 3.3-5 3.3-2.4 0-4.2-.7-5-2.2"/>',
   marketing: '<path d="M3 10v4l13 5V5zM16 9a3 3 0 0 1 0 6M6 15l1.5 5h3L9 16"/>',
+  news: '<rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>',
   integrations: '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
   users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   attendance: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7v6M10.5 7v6M13 7v6M16 7v6M8 17h8"/>',
@@ -1791,6 +1794,7 @@ function go(view) {
   if (view === 'inicio') return viewHome();
   if (view === 'users') return viewUsers();
   if (view === 'attendance') return viewAttendance();
+  if (view === 'news') return viewNews();
   if (view === 'sales') return viewSales();
   if (view === 'inventory') return viewInventory();
   if (view === 'pos') return viewPos();
@@ -3169,6 +3173,90 @@ function kioskExitModal() {
     kioskStore(''); clearInterval(KI.tick); document.body.classList.remove('kiosk-mode');
     setTimeout(() => location.reload(), 30);
   }, 'Salir');
+}
+
+/* ============================ Noticias (borradores para el sitio) ============================ */
+
+const NEWS = { st: null };
+const NEWS_STATUS = { draft: 'Borrador', review: 'En revisión' };
+
+async function viewNews() {
+  const main = $('#main');
+  main.innerHTML = pageHeader('Noticias', '') + '<div id="newsBody"><div class="card pad empty">Cargando…</div></div>';
+  try { NEWS.st = await api('apiNewsStatus', S.token); } catch (e) { $('#newsBody').innerHTML = '<div class="card pad empty">' + esc(e.message) + '</div>'; return; }
+  drawNews();
+}
+
+function drawNews() {
+  const st = NEWS.st, body = $('#newsBody');
+  if (!body) return;
+  if (!st.configured) {
+    body.innerHTML = `<div class="card pad" style="max-width:720px">
+      <h3 style="margin:0 0 6px">Conecta tu sitio de noticias</h3>
+      <p class="muted">Desde aquí tu equipo podrá escribir artículos para la sección Exclusivo de tu sitio. Llegan como <b>borrador o en revisión</b>: nada se publica sin que tú o un editor lo apruebe en el panel del sitio.</p>
+      ${st.can_config ? `<form class="form" id="nwCfg" autocomplete="off">
+        <div class="wide"><label class="f" for="nwKey">Llave limitada (empieza con tdz_)</label><input class="input" id="nwKey" type="password" autocomplete="off" required placeholder="tdz_…">
+          <div class="hint">Créala en el panel del sitio, en <b>Llaves para otros sistemas</b>, y pégala aquí. Se guarda en las Propiedades del Script (fuera de la hoja y del navegador) y no se vuelve a mostrar.</div></div>
+        <div class="wide"><label class="f" for="nwUrl">Dirección para crear borradores</label><input class="input" id="nwUrl" value="${esc(st.endpoint)}" required></div>
+        <div class="wide"><button class="btn primary">Conectar y probar</button> <span class="err" id="nwErr" role="alert"></span></div>
+      </form>` : '<p class="muted">Pídele a un administrador que conecte la llave del sitio.</p>'}
+    </div>`;
+    if ($('#nwCfg')) $('#nwCfg').onsubmit = async ev => {
+      ev.preventDefault(); $('#nwErr').textContent = '';
+      const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Probando…';
+      try { NEWS.st = await api('apiNewsConfig', S.token, { key: $('#nwKey').value, endpoint: $('#nwUrl').value }); toast('Sitio conectado'); drawNews(); }
+      catch (e) { $('#nwErr').textContent = e.message; btn.disabled = false; btn.textContent = 'Conectar y probar'; }
+    };
+    return;
+  }
+  body.innerHTML = `<div class="news-wrap">
+    <div class="card pad">
+      <form class="form" id="nwForm" autocomplete="off">
+        <div class="wide"><label class="f" for="nwT">Título *</label><input class="input" id="nwT" maxlength="200" required placeholder="Ej. Valida tu idea de negocio en 7 días"></div>
+        <div class="wide"><label class="f" for="nwR">Resumen</label><textarea class="input" id="nwR" rows="2" maxlength="400" placeholder="Una o dos frases que expliquen de qué trata"></textarea></div>
+        <div class="wide"><label class="f" for="nwX">Texto *</label><textarea class="input" id="nwX" rows="16" required placeholder="## Subtítulo&#10;&#10;Escribe tu primer párrafo…"></textarea>
+          <div class="hint"><span id="nwCount">0</span> letras · Usa ## para subtítulos, **negrita** y una línea en blanco entre párrafos.</div></div>
+        <div><label class="f" for="nwA">Autor</label><input class="input" id="nwA" maxlength="80" value="${esc(st.author)}"></div>
+        <div class="check" style="align-self:end"><input type="checkbox" id="nwRev" checked><label for="nwRev">Mandar a revisión al guardar</label></div>
+        <div class="wide" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="nwSend">Mandar al sitio</button><span class="err" id="nwErr2" role="alert"></span></div>
+      </form>
+    </div>
+    <div>
+      <div class="card pad" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px"><span class="dot-on"></span><b style="flex:1">Conectado a ${esc(st.site.replace(/^https:\/\//, ''))}</b></div>
+        <p class="muted sm" style="margin:6px 0 10px">Los artículos llegan al panel del sitio. Allí un editor los revisa y los publica.</p>
+        <div class="prof-btns"><button class="btn sm" id="nwPing">Probar conexión</button>${st.can_config ? '<button class="btn sm" id="nwOff">Desconectar</button>' : ''}<a class="btn sm" href="${esc(st.site)}/panel" target="_blank" rel="noopener">Abrir panel del sitio</a></div>
+      </div>
+      <div class="card tablewrap" id="nwList"></div>
+    </div>
+  </div>`;
+  drawNewsList();
+  const x = $('#nwX'), cnt = () => { $('#nwCount').textContent = x.value.trim().length.toLocaleString('es'); };
+  x.addEventListener('input', cnt); cnt();
+  $('#nwForm').onsubmit = async ev => {
+    ev.preventDefault(); $('#nwErr2').textContent = '';
+    const btn = $('#nwSend'); btn.disabled = true; btn.textContent = 'Mandando…';
+    try {
+      const r = await api('apiNewsSend', S.token, { titulo: $('#nwT').value, resumen: $('#nwR').value, texto: x.value, autor: $('#nwA').value, enviar_a_revision: $('#nwRev').checked });
+      toast(r.status === 'review' ? 'Enviado a revisión' : 'Guardado como borrador en el sitio');
+      NEWS.st.recent.unshift(r.item);
+      ['#nwT', '#nwR'].forEach(s => { $(s).value = ''; }); x.value = ''; cnt();
+      drawNewsList();
+    } catch (e) { $('#nwErr2').textContent = e.message; }
+    btn.disabled = false; btn.textContent = 'Mandar al sitio';
+  };
+  $('#nwPing').onclick = async () => { try { await api('apiNewsPing', S.token); toast('La conexión funciona'); } catch (e) { toast(e.message, true); } };
+  if ($('#nwOff')) $('#nwOff').onclick = () => openModal('Desconectar el sitio', '<p>Se borra la llave de tedeze y nadie podrá mandar borradores desde aquí. Si ya no la usarás, revócala también en el panel del sitio.</p>', async () => {
+    NEWS.st = await api('apiNewsConfigRemove', S.token); toast('Sitio desconectado'); drawNews();
+  }, 'Desconectar');
+}
+
+function drawNewsList() {
+  const list = (NEWS.st && NEWS.st.recent) || [];
+  $('#nwList').innerHTML = `<div style="padding:14px 16px 4px"><b>Enviados desde tedeze</b></div>` + (list.length ? `<table><tbody>${list.map(r => `<tr>
+      <td><b>${esc(r.title)}</b><br><span class="muted sm">${esc(r.author || '')} · ${fmtDate(r.created_at)}</span></td>
+      <td><span class="tag ${r.status === 'review' ? 'ok' : ''}">${esc(NEWS_STATUS[r.status] || r.status)}</span></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty" style="padding:14px 16px">Todavía no has mandado artículos. El estado final (publicado o con cambios) lo ves en el panel del sitio.</div>');
 }
 
 /* ============================ Auditoría ============================ */
