@@ -1650,6 +1650,7 @@ const NAV_ICONS = {
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   finance: '<path d="M12 3v18M17 7c-1-1.5-2.8-2-5-2-2.8 0-4.5 1.3-4.5 3.3 0 4.7 9.5 2.6 9.5 7.4 0 2-2 3.3-5 3.3-2.4 0-4.2-.7-5-2.2"/>',
   marketing: '<path d="M3 10v4l13 5V5zM16 9a3 3 0 0 1 0 6M6 15l1.5 5h3L9 16"/>',
+  ads: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
   news: '<rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>',
   integrations: '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>',
   users: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
@@ -1795,6 +1796,7 @@ function go(view) {
   if (view === 'users') return viewUsers();
   if (view === 'attendance') return viewAttendance();
   if (view === 'news') return viewNews();
+  if (view === 'ads') return viewAds();
   if (view === 'sales') return viewSales();
   if (view === 'inventory') return viewInventory();
   if (view === 'pos') return viewPos();
@@ -3180,6 +3182,256 @@ function kioskExitModal() {
 const NEWS = { st: null, tab: '' };
 const NEWS_STATUS = { draft: 'Borrador', review: 'En revisión' };
 const NEWS_ROLE = { admin: 'Admin', editor: 'Editor', author: 'Autor' };
+
+// ============================ Publicidad (vender anuncios del sitio de noticias) ============================
+
+const ADS = { data: null, filter: 'todo', formats: null };
+const ADS_ST = {
+  solicitud: ['Solicitud', 'warn'], cotizado: ['Esperando pago', 'warn'], pagado: ['Pagado', 'ok'], en_revision: ['En revisión en el sitio', 'warn'],
+  programado: ['Aprobado · empieza después', 'ok'], activo: ['Activo', 'ok'], pausado: ['Pausado', ''], terminado: ['Terminado', ''],
+  rechazado: ['Rechazado', 'bad'], perdido: ['Perdida', ''],
+};
+const ADS_GROUP = { todo: null, atender: ['solicitud', 'cotizado'], sitio: ['pagado', 'en_revision', 'programado', 'activo', 'pausado'], cerradas: ['terminado', 'rechazado', 'perdido'] };
+const adTag = s => `<span class="tag ${(ADS_ST[s] || ['', ''])[1]}">${esc((ADS_ST[s] || [s])[0])}</span>`;
+const adMoney = v => '$' + (Number(v) || 0).toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+async function viewAds() {
+  const main = $('#main');
+  main.innerHTML = pageHeader('Publicidad', '<button class="btn" id="adSync">Actualizar</button><button class="btn" id="adConn">Conexión</button><button class="btn primary" id="adNew">+ Nueva solicitud</button>') +
+    '<div id="adBody"><div class="card pad empty">Cargando…</div></div>';
+  $('#adSync').onclick = async () => { const b = $('#adSync'); b.disabled = true; try { ADS.data = await api('apiAdsSync', S.token); toast(ADS.data.new_requests ? ADS.data.new_requests + ' solicitud(es) nueva(s)' : 'Todo al día'); drawAds(); } catch (e) { toast(e.message, true); } b.disabled = false; };
+  $('#adConn').onclick = adsConnModal;
+  $('#adNew').onclick = adsNewModal;
+  try { ADS.data = await api('apiAdsList', S.token); } catch (e) { $('#adBody').innerHTML = '<div class="card pad empty">' + esc(e.message) + '</div>'; return; }
+  drawAds();
+}
+
+function drawAds() {
+  const d = ADS.data, st = d.status, body = $('#adBody');
+  if (!body) return;
+  $('#adConn').hidden = !st.can_config; $('#adNew').hidden = !st.can_write; $('#adSync').hidden = !st.configured;
+  if (!st.configured) {
+    body.innerHTML = `<div class="card pad" style="max-width:760px"><h3 style="margin:0 0 6px">Vende la publicidad de tu sitio desde tedeze</h3>
+      <p class="muted">Las solicitudes de <b>/anunciate</b> llegan aquí. Cotizas con las tarifas del sitio, mandas el enlace de pago de Stripe y, cuando pagan, tedeze crea el anuncio en el sitio <b>en revisión</b>. Tú lo apruebas en el panel del sitio; tedeze nunca puede aprobar.</p>
+      ${st.can_config ? '<button class="btn primary" id="adGo">Conectar</button>' : '<p class="muted">Pídele a un administrador que conecte la llave de anuncios.</p>'}</div>`;
+    if ($('#adGo')) $('#adGo').onclick = adsConnModal;
+    return;
+  }
+  const s = d.summary;
+  const rows = d.ads.filter(a => !ADS_GROUP[ADS.filter] || ADS_GROUP[ADS.filter].indexOf(a.status) >= 0);
+  const chip = (k, l) => `<button type="button" class="btn sm${ADS.filter === k ? ' primary' : ''}" data-af="${k}">${l}</button>`;
+  body.innerHTML = `<div class="grid kpis">
+      <div class="card pad kpi"><div class="l">Solicitudes nuevas</div><div class="v">${s.solicitudes}</div></div>
+      <div class="card pad kpi"><div class="l">Esperando pago</div><div class="v">${s.cotizados}</div></div>
+      <div class="card pad kpi"><div class="l">En revisión</div><div class="v">${s.en_revision}</div>${s.en_revision ? '<div class="hint sm">Apruébalos en el panel del sitio (Noticias)</div>' : ''}</div>
+      <div class="card pad kpi"><div class="l">Activos</div><div class="v">${s.activos}</div></div>
+      <div class="card pad kpi"><div class="l">Vendido</div><div class="v">${esc(adMoney(s.ingresos))}</div></div>
+    </div>
+    ${!st.webhook && st.can_config ? '<div class="card pad" style="margin-bottom:12px"><b>Falta activar los avisos del sitio.</b> <span class="muted">Mientras tanto, tedeze revisa las solicitudes cada 30 minutos.</span> <button class="btn sm" id="adHook">Activar avisos</button></div>' : ''}
+    ${!st.stripe ? '<div class="card pad" style="margin-bottom:12px"><b>Stripe no está conectado.</b> <span class="muted">Puedes cotizar y marcar pagos por transferencia; para mandar enlaces de pago, agrega la clave restringida de Stripe en Integraciones.</span></div>' : ''}
+    <div class="chips" style="margin-bottom:10px">${chip('todo', 'Todas')}${chip('atender', 'Por atender')}${chip('sitio', 'En el sitio')}${chip('cerradas', 'Cerradas')}</div>
+    <div class="card tablewrap">${rows.length ? `<table class="wrap"><thead><tr><th>Anuncio</th><th>Anunciante</th><th>Formato y fechas</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>${rows.map(a => `<tr>
+        <td><b>${esc(a.number)}</b>${a.is_test ? ' <span class="tag">prueba</span>' : ''}<br><span class="muted sm">${fmtDate(a.created_at)}</span></td>
+        <td><b>${esc(a.advertiser)}</b><br><span class="muted sm">${esc(a.email || a.phone || '')}</span></td>
+        <td>${a.format ? esc(a.format_name || a.format) + '<br><span class="muted sm">' + esc((a.desde || '') + (a.hasta ? ' al ' + a.hasta : '')) + '</span>' : '<span class="muted">Sin cotizar</span>'}</td>
+        <td class="emp-num">${a.total ? esc(adMoney(a.total)) : '<span class="muted">—</span>'}</td>
+        <td>${adTag(a.status)}${a.reject_reason ? '<br><span class="sm" style="color:#d9534f">' + esc(a.reject_reason) + '</span>' : ''}</td>
+        <td class="actions"><button class="btn sm" data-ao="${esc(a.id)}">Abrir</button></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">Nada aquí todavía. Las solicitudes de /anunciate aparecen solas.</div>'}</div>`;
+  body.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { ADS.filter = b.dataset.af; drawAds(); });
+  body.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => adsOpen(b.dataset.ao));
+  if ($('#adHook')) $('#adHook').onclick = adsConnModal;
+}
+
+function adsReplace(ad) {
+  const i = ADS.data.ads.findIndex(x => x.id === ad.id);
+  if (i >= 0) ADS.data.ads[i] = ad; else ADS.data.ads.unshift(ad);
+}
+async function adsReloadList() { try { ADS.data = await api('apiAdsList', S.token); drawAds(); } catch (e) { /* la lista se recarga al volver */ } }
+
+function adsNewModal() {
+  openModal('Nueva solicitud de anuncio', `<form class="form" id="anForm" autocomplete="off">
+      <div class="wide"><label class="f" for="anAdv">Anunciante (empresa) *</label><input class="input" id="anAdv" required maxlength="120"></div>
+      <div><label class="f" for="anCon">Persona de contacto</label><input class="input" id="anCon" maxlength="120"></div>
+      <div><label class="f" for="anTel">Teléfono</label><input class="input" id="anTel" maxlength="40"></div>
+      <div class="wide"><label class="f" for="anMail">Correo</label><input class="input" id="anMail" type="email" maxlength="200"><div class="hint">El enlace de pago y el aviso del sitio llegan a este correo.</div></div>
+      <div class="wide"><label class="f" for="anNote">Notas</label><textarea class="input" id="anNote" rows="2"></textarea></div>
+    </form>`, async () => {
+    if (!$('#anForm').reportValidity()) throw new Error('Escribe el nombre del anunciante.');
+    const ad = await api('apiAdsCreate', S.token, { advertiser: $('#anAdv').value, contact_name: $('#anCon').value, phone: $('#anTel').value, email: $('#anMail').value, notes: $('#anNote').value });
+    adsReplace(ad); drawAds(); setTimeout(() => adsOpen(ad.id), 0);
+  }, 'Crear');
+}
+
+// Detalle: cotizar → cobrar → arte → en el sitio → informe
+async function adsOpen(id) {
+  const ad = ADS.data.ads.find(a => a.id === id);
+  if (!ad) return;
+  const can = ADS.data.status.can_write, unpaid = ['solicitud', 'cotizado'].indexOf(ad.status) >= 0, closed = ['terminado', 'rechazado', 'perdido'].indexOf(ad.status) >= 0;
+  const today = localDate(new Date());
+  const twoImg = ['inline', 'modal'].indexOf(ad.format) >= 0, needsTitle = ['native', 'email'].indexOf(ad.format) >= 0;
+  openModal(ad.number + ' · ' + ad.advertiser, `
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">${adTag(ad.status)}${ad.is_test ? '<span class="tag">pago de prueba</span>' : ''}${ad.renewed_from ? '<span class="tag">renovación</span>' : ''}</div>
+    <p class="muted sm" style="margin:0 0 10px">${esc([ad.contact_name, ad.email, ad.phone].filter(Boolean).join(' · '))}</p>
+    ${ad.request_note ? `<div class="card pad sm" style="white-space:pre-line;margin-bottom:12px">${esc(ad.request_note)}</div>` : ''}
+
+    <h4 style="margin:12px 0 6px">1. Cotización</h4>
+    ${unpaid && can ? `<form class="form" id="aqForm" autocomplete="off">
+        <div><label class="f" for="aqD">Desde *</label><input class="input" id="aqD" type="date" required min="${today}" value="${esc(ad.desde || today)}"></div>
+        <div><label class="f" for="aqH">Hasta *</label><input class="input" id="aqH" type="date" required min="${today}" value="${esc(ad.hasta || '')}"></div>
+        <div class="wide"><label class="f" for="aqF">Formato</label><select class="input" id="aqF"><option value="">Cargando tarifas del sitio…</option></select><div class="hint" id="aqInfo"></div></div>
+        <div><label class="f" for="aqQ">Cantidad (solo "por envío")</label><input class="input" id="aqQ" type="number" min="1" value="${esc(ad.quantity || 1)}"></div>
+        <div><label class="f" for="aqT">Total a cobrar (USD)</label><input class="input" id="aqT" type="number" min="0" step="0.01" value="${ad.total ? esc(ad.total) : ''}" placeholder="Se calcula solo"></div>
+        <div><label class="f" for="aqHd">Mostrar desde la hora (opcional)</label><input class="input" id="aqHd" type="number" min="0" max="23" value="${ad.hora_desde === '' || ad.hora_desde == null ? '' : esc(ad.hora_desde)}" placeholder="0–23"></div>
+        <div><label class="f" for="aqHh">Hasta la hora (opcional)</label><input class="input" id="aqHh" type="number" min="0" max="23" value="${ad.hora_hasta === '' || ad.hora_hasta == null ? '' : esc(ad.hora_hasta)}" placeholder="0–23"></div>
+        <div class="wide"><button class="btn" id="aqGo">Cotizar</button> <span class="err" id="aqErr" role="alert"></span></div>
+      </form>` : ''}
+    <div id="aqRes">${ad.total ? `<p><b>${esc(ad.format_name || ad.format)}</b> ${esc(ad.size || '')} · del ${esc(ad.desde)} al ${esc(ad.hasta)} · ${esc(ad.quantity)} × ${esc(adMoney(ad.unit_price))} ${esc(ad.per ? 'por ' + ad.per : '')} = <b>${esc(adMoney(ad.total))}</b></p>` : '<p class="muted">Sin cotizar todavía.</p>'}</div>
+
+    <h4 style="margin:16px 0 6px">2. Cobro</h4>
+    <div id="apBox">${ad.paid_at ? `<p>Pagado con <b>${esc(ad.paid_method || '')}</b> el ${fmtDate(ad.paid_at)}.</p>`
+      : unpaid && can ? `${ad.pay_url ? `<div class="card pad sm" style="word-break:break-all">${esc(ad.pay_url)}</div>
+            <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="apCopy">Copiar enlace</button>${ad.phone ? '<a class="btn sm" id="apWa" target="_blank" rel="noopener" style="text-decoration:none">Mandar por WhatsApp</a>' : ''}${ad.email ? '<a class="btn sm" id="apMail" style="text-decoration:none">Mandar por correo</a>' : ''}<button type="button" class="btn sm" id="apNew">Nuevo enlace</button></div>
+            <p class="muted sm">El enlace vence en 23 horas. Cuando paguen, tedeze lo marca como pagado solo.</p>`
+          : `<button type="button" class="btn primary" id="apMake" ${ad.total ? '' : 'disabled'}>Crear enlace de pago de Stripe</button>`}
+         <div style="margin-top:10px"><button type="button" class="btn sm" id="apManual" ${ad.total ? '' : 'disabled'}>Ya pagó por transferencia o en efectivo</button></div>` : '<p class="muted">Se cobra después de cotizar.</p>'}
+      <span class="err" id="apErr" role="alert"></span></div>
+
+    <h4 style="margin:16px 0 6px">3. Arte del anuncio</h4>
+    ${can && !closed ? `<form class="form" id="acForm" autocomplete="off">
+        <div class="wide"><label class="f" for="acImg">Imagen ${ad.size ? '(' + esc(ad.size.split(' · ')[0]) + ')' : ''} ${ad.has_image ? '· ya hay una; sube otra solo para cambiarla' : '*'}</label><input class="input" id="acImg" type="file" accept="image/jpeg,image/png,image/webp"><div class="hint">JPG, PNG o WebP, hasta 1,4 MB, idealmente con la medida exacta del formato.</div></div>
+        ${ad.image_url ? `<div class="wide"><img src="${esc(ad.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid var(--line)"></div>` : ''}
+        ${twoImg ? `<div class="wide"><label class="f" for="acImgM">Imagen para celular (opcional)</label><input class="input" id="acImgM" type="file" accept="image/jpeg,image/png,image/webp"></div>` : ''}
+        <div class="wide"><label class="f" for="acLink">Enlace al que lleva el anuncio *</label><input class="input" id="acLink" type="url" placeholder="https://" value="${esc(ad.link || '')}"></div>
+        <div class="wide"><label class="f" for="acAlt">Texto alternativo</label><input class="input" id="acAlt" maxlength="200" value="${esc(ad.alt || '')}" placeholder="Ej. Café Las Nubes: 2x1 en diciembre"></div>
+        ${needsTitle ? `<div class="wide"><label class="f" for="acTit">Titular *</label><input class="input" id="acTit" maxlength="120" value="${esc(ad.titular || '')}"></div>
+          <div class="wide"><label class="f" for="acTxt">Texto corto</label><input class="input" id="acTxt" maxlength="300" value="${esc(ad.texto || '')}"></div>` : ''}
+        <div class="wide"><button class="btn" id="acGo">${ad.remote_id ? 'Guardar y mandar a revisión' : 'Guardar arte'}</button> <span class="err" id="acErr" role="alert"></span>
+          <div class="hint">${ad.remote_id ? 'Si cambias la imagen o el enlace, el anuncio vuelve a revisión en el sitio.' : ad.paid_at ? 'Al guardar, se crea en el sitio en revisión.' : 'Se crea en el sitio en cuanto paguen.'}</div></div>
+      </form>` : ad.image_url ? `<img src="${esc(ad.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:160px;border-radius:8px">` : '<p class="muted">Sin arte.</p>'}
+
+    <h4 style="margin:16px 0 6px">4. En el sitio</h4>
+    <div id="asBox">${ad.remote_id ? `<p>Anuncio #${esc(ad.remote_id)} en el sitio · ${adTag(ad.status)}</p>${ad.reject_reason ? '<p style="color:#d9534f">Motivo del rechazo: ' + esc(ad.reject_reason) + '</p>' : ''}
+        ${ad.status === 'en_revision' ? '<p class="muted sm">Apruébalo en Noticias › Panel del sitio › Anuncios.</p>' : ''}`
+      : ad.paid_at ? '<p class="muted">Pagado, falta crearlo en el sitio.</p>' : '<p class="muted">Se crea en el sitio después del pago.</p>'}
+      <div class="prof-btns">
+        ${ad.remote_id ? '<button type="button" class="btn sm" id="asRef">Actualizar estado</button><button type="button" class="btn sm" id="asStats">Ver informe</button>' : ''}
+        ${can && ad.remote_id && ['activo', 'programado'].indexOf(ad.status) >= 0 ? '<button type="button" class="btn sm" id="asPause">Pausar</button>' : ''}
+        ${can && ad.remote_id && ad.status === 'pausado' ? '<button type="button" class="btn sm" id="asResume">Reanudar</button>' : ''}
+        ${can && ad.paid_at && !ad.remote_id && ad.has_image ? '<button type="button" class="btn sm primary" id="asSend">Crear en el sitio</button>' : ''}
+        ${can && ad.desde && !unpaid ? '<button type="button" class="btn sm" id="asRenew">Renovar</button>' : ''}
+        ${can && unpaid ? '<button type="button" class="btn sm" id="asLost">Marcar como perdida</button>' : ''}
+      </div>
+      <div id="asRes"></div><span class="err" id="asErr" role="alert"></span></div>`, null, null, true);
+
+  const reopen = a => { adsReplace(a); drawAds(); closeModal(true); setTimeout(() => adsOpen(a.id), 0); };
+  const guard = (sel, fn) => { const el = $(sel); if (!el) return; el.onclick = async ev => { ev.preventDefault(); el.disabled = true; try { await fn(); } catch (e) { const er = el.closest('#apBox,#asBox,form'); const box = er && er.querySelector('.err'); if (box) box.textContent = e.message; else toast(e.message, true); } el.disabled = false; }; };
+
+  // Cotización
+  if ($('#aqForm')) {
+    const loadF = async () => {
+      const d = $('#aqD').value, h = $('#aqH').value || d;
+      try {
+        const list = await api('apiAdsFormats', S.token, { desde: d, hasta: h });
+        ADS.formats = list;
+        $('#aqF').innerHTML = list.map(f => `<option value="${esc(f.formato)}" ${f.formato === (ad.format || '') ? 'selected' : ''}>${esc(f.nombre)} · ${esc(f.medida)} · ${esc(adMoney(f.precio_usd))} por ${esc(f.por)}</option>`).join('');
+        const info = () => { const f = list.find(x => x.formato === $('#aqF').value); $('#aqInfo').textContent = f ? [f.nota ? String(f.nota).replace(/\.?$/, '.') : '', f.anuncios_en_esas_fechas ? f.anuncios_en_esas_fechas + ' anuncio(s) ya en esas fechas: se turnan.' : 'Sin otros anuncios en esas fechas.'].filter(Boolean).join(' ') : ''; };
+        $('#aqF').onchange = info; info();
+      } catch (e) { $('#aqF').innerHTML = '<option value="">No se pudieron leer las tarifas</option>'; $('#aqErr').textContent = e.message; }
+    };
+    $('#aqD').onchange = loadF; $('#aqH').onchange = loadF; loadF();
+    guard('#aqGo', async () => {
+      if (!$('#aqForm').reportValidity()) throw new Error('Revisa las fechas.');
+      const r = await api('apiAdsQuote', S.token, ad.id, { format: $('#aqF').value, desde: $('#aqD').value, hasta: $('#aqH').value, quantity: $('#aqQ').value, total: $('#aqT').value,
+        hora_desde: $('#aqHd').value, hora_hasta: $('#aqHh').value });
+      toast('Cotización lista: ' + adMoney(r.ad.total)); reopen(r.ad);
+    });
+  }
+  // Cobro
+  guard('#apMake', async () => { reopen(await api('apiAdsPayLink', S.token, ad.id)); toast('Enlace de pago creado'); });
+  guard('#apNew', async () => { reopen(await api('apiAdsPayLink', S.token, ad.id)); toast('Enlace nuevo creado'); });
+  if ($('#apCopy')) $('#apCopy').onclick = async () => { try { await navigator.clipboard.writeText(ad.pay_url); toast('Enlace copiado'); } catch (e) { toast('Copia el enlace de arriba', true); } };
+  const msg = 'Hola ' + (ad.contact_name || '') + ', aquí está el enlace para pagar tu anuncio (' + (ad.format_name || ad.format) + ', del ' + ad.desde + ' al ' + ad.hasta + ', ' + adMoney(ad.total) + '): ' + ad.pay_url;
+  if ($('#apWa')) $('#apWa').href = 'https:\/\/wa.me/' + String(ad.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+  if ($('#apMail')) $('#apMail').href = 'mailto:' + encodeURIComponent(ad.email) + '?subject=' + encodeURIComponent('Pago de tu anuncio ' + ad.number) + '&body=' + encodeURIComponent(msg);
+  if ($('#apManual')) $('#apManual').onclick = () => { closeModal(true); setTimeout(() => openModal('Marcar como pagado', `<form class="form" id="mpForm">
+      <div><label class="f" for="mpM">Cómo pagó</label><select class="input" id="mpM"><option>Transferencia</option><option>Efectivo</option><option>Zelle</option><option>Otro</option></select></div>
+      <div><label class="f" for="mpR">Referencia (opcional)</label><input class="input" id="mpR" maxlength="120"></div>
+      <p class="muted sm wide">Total: <b>${esc(adMoney(ad.total))}</b>. ${ad.has_image ? 'Al confirmar, el anuncio se crea en el sitio en revisión.' : 'Después sube el arte para crearlo en el sitio.'}</p></form>`, async () => {
+      reopen(await api('apiAdsMarkPaid', S.token, ad.id, { method: $('#mpM').value, reference: $('#mpR').value })); toast('Marcado como pagado');
+    }, 'Confirmar pago'), 0); };
+  // Arte
+  const readImg = input => new Promise((ok, no) => {
+    const f = input && input.files && input.files[0];
+    if (!f) return ok(null);
+    if (f.size > 1.4 * 1024 * 1024) return no(new Error('La imagen pesa más de 1,4 MB, el máximo del sitio.'));
+    const r = new FileReader(); r.onload = () => ok({ mime: f.type, data: String(r.result) }); r.onerror = () => no(new Error('No pude leer la imagen.')); r.readAsDataURL(f);
+  });
+  guard('#acGo', async () => {
+    const img = await readImg($('#acImg')), imgM = await readImg($('#acImgM'));
+    const r = await api('apiAdsCreative', S.token, ad.id, { image: img, image_mobile: imgM, link: $('#acLink').value, alt: $('#acAlt').value,
+      titular: $('#acTit') ? $('#acTit').value : undefined, texto: $('#acTxt') ? $('#acTxt').value : undefined });
+    toast(r.remote_id ? (r.status === 'en_revision' ? 'Enviado al sitio: en revisión' : 'Guardado') : 'Arte guardado'); reopen(r);
+  });
+  // En el sitio
+  guard('#asRef', async () => { reopen(await api('apiAdsRefresh', S.token, ad.id)); });
+  guard('#asPause', async () => { reopen(await api('apiAdsPause', S.token, ad.id, { pausar: true })); toast('Anuncio pausado'); });
+  guard('#asResume', async () => { reopen(await api('apiAdsPause', S.token, ad.id, { pausar: false })); toast('Anuncio reanudado'); });
+  guard('#asSend', async () => { reopen(await api('apiAdsSend', S.token, ad.id)); toast('Creado en el sitio: en revisión'); });
+  guard('#asRenew', async () => { const n = await api('apiAdsRenew', S.token, ad.id); toast('Renovación ' + n.number + ' creada: cotízala'); reopen(n); });
+  guard('#asLost', async () => { reopen(await api('apiAdsLost', S.token, ad.id, { notas: '' })); toast('Marcada como perdida'); });
+  guard('#asStats', async () => {
+    const r = await api('apiAdsStats', S.token, ad.id, {});
+    const t = r.total;
+    $('#asRes').innerHTML = `<div class="grid kpis" style="margin-top:10px">
+        <div class="card pad kpi"><div class="l">Vistas</div><div class="v">${t.vistas.toLocaleString('es')}</div></div>
+        <div class="card pad kpi"><div class="l">Clics</div><div class="v">${t.clics.toLocaleString('es')}</div></div>
+        <div class="card pad kpi"><div class="l">Clics por cada 100 vistas</div><div class="v">${esc(String(t.ctr_pct))}%</div></div></div>
+      ${r.dias.length ? `<div class="tablewrap"><table><thead><tr><th>Día</th><th>Vistas</th><th>Clics</th></tr></thead><tbody>${r.dias.map(x => `<tr><td>${esc(x.dia)}</td><td class="emp-num">${x.vistas.toLocaleString('es')}</td><td class="emp-num">${x.clics.toLocaleString('es')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="asCopyRep">Copiar informe para el cliente</button></div>`;
+    $('#asCopyRep').onclick = async () => {
+      const txt = 'Informe de tu anuncio ' + ad.number + ' (' + (ad.format_name || ad.format) + ')\nDel ' + r.desde + ' al ' + r.hasta + '\nVistas: ' + t.vistas.toLocaleString('es') + '\nClics: ' + t.clics.toLocaleString('es') + '\nClics por cada 100 vistas: ' + t.ctr_pct + '%\n\n¿Quieres renovarlo para el siguiente periodo?';
+      try { await navigator.clipboard.writeText(txt); toast('Informe copiado'); } catch (e) { toast('No se pudo copiar', true); }
+    };
+  });
+}
+
+function adsConnModal() {
+  const st = ADS.data.status;
+  openModal('Publicidad · Conexión', `
+    <h4 style="margin:0 0 6px">1. Llave de anuncios</h4>
+    ${st.configured ? `<p><span class="dot-on"></span><b>Conectada</b> a ${esc(st.site.replace(/^https:\/\//, ''))}${st.last_poll ? ' · última revisión de solicitudes: ' + fmtDate(st.last_poll) : ''}</p><button type="button" class="btn sm" id="ckOff">Desconectar</button>`
+      : `<form class="form" id="ckForm" autocomplete="off"><div class="wide"><label class="f" for="ckKey">Llave (empieza con tdz_ads_)</label><input class="input" id="ckKey" type="password" autocomplete="off" required>
+          <div class="hint">En el panel del sitio › <b>Llaves</b> › crea una con "Para qué sirve: <b>Anuncios (tedeze vende)</b>". Se guarda en las Propiedades del Script y no se vuelve a mostrar. Solo sirve para anuncios: no publica ni aprueba.</div></div>
+          <div class="wide"><button class="btn primary">Conectar y probar</button> <span class="err" id="ckErr" role="alert"></span></div></form>`}
+    <h4 style="margin:16px 0 6px">2. Avisos del sitio</h4>
+    <p class="muted sm">Para que las solicitudes y las aprobaciones lleguen al momento. Los avisos llegan firmados con la clave del pase de entrada (Noticias › Conexión) y pasan por el relevo de Cloudflare.</p>
+    <ul class="sm" style="margin:0 0 8px;padding-left:18px">
+      <li>Relevo de Cloudflare: ${st.relay ? '<b>conectado</b>' : '<b style="color:#d9534f">falta</b> (Integraciones › Relevo)'}</li>
+      <li>Clave del pase de entrada: ${st.sso_secret ? '<b>lista</b>' : '<b style="color:#d9534f">falta</b> (Noticias › Conexión)'}</li>
+      <li>Avisos: ${st.webhook ? '<b>activados</b> · ' + st.webhook.events + ' recibidos' + (st.webhook.last_event_at ? ', el último ' + fmtDate(st.webhook.last_event_at) : '') : 'sin activar'}</li>
+    </ul>
+    <button type="button" class="btn sm" id="ckHook" ${st.relay ? '' : 'disabled'}>${st.webhook ? 'Generar una dirección nueva' : 'Activar avisos'}</button>
+    <div id="ckHookRes"></div>
+    <p class="muted sm" style="margin-top:12px">Aunque un aviso falle, tedeze revisa las solicitudes y el estado de los anuncios cada 30 minutos.</p>`, null, null, true);
+  if ($('#ckForm')) $('#ckForm').onsubmit = async ev => {
+    ev.preventDefault(); $('#ckErr').textContent = '';
+    try { ADS.data.status = await api('apiAdsKey', S.token, { key: $('#ckKey').value }); toast('Llave conectada'); closeModal(true); adsReloadList(); }
+    catch (e) { $('#ckErr').textContent = e.message; }
+  };
+  if ($('#ckOff')) $('#ckOff').onclick = async () => { try { ADS.data.status = await api('apiAdsKeyRemove', S.token); toast('Llave desconectada'); closeModal(true); drawAds(); } catch (e) { toast(e.message, true); } };
+  $('#ckHook').onclick = async () => {
+    try {
+      const r = await api('apiAdsWebhook', S.token);
+      ADS.data.status = r.status;
+      $('#ckHookRes').innerHTML = `<div class="card pad" style="margin-top:10px"><b>Copia esta dirección ahora: no se vuelve a mostrar</b>
+        <div class="input" style="margin:8px 0;word-break:break-all;font-family:ui-monospace,monospace;font-size:12.5px" id="ckUrl">${esc(r.url)}</div>
+        <button type="button" class="btn sm" id="ckCopy">Copiar</button>
+        <p class="muted sm" style="margin:8px 0 0">En la carpeta del sitio: <code>npx wrangler secret put TEDEZE_WEBHOOK_URL</code> y pégala. ${st.webhook ? 'La dirección anterior deja de funcionar.' : ''}</p></div>`;
+      $('#ckCopy').onclick = async () => { try { await navigator.clipboard.writeText(r.url); toast('Dirección copiada'); } catch (e) { toast('Selecciónala y cópiala', true); } };
+    } catch (e) { $('#ckHookRes').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+  };
+}
 
 async function viewNews() {
   const main = $('#main');
