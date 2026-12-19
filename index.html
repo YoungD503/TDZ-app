@@ -3218,7 +3218,7 @@ function drawAds() {
     return;
   }
   const s = d.summary;
-  const rows = d.ads.filter(a => !ADS_GROUP[ADS.filter] || ADS_GROUP[ADS.filter].indexOf(a.status) >= 0);
+  const rows = d.ads.filter(a => !ADS_GROUP[ADS.filter] || (a.items || [a]).some(x => ADS_GROUP[ADS.filter].indexOf(x.status) >= 0));
   const chip = (k, l) => `<button type="button" class="btn sm${ADS.filter === k ? ' primary' : ''}" data-af="${k}">${l}</button>`;
   body.innerHTML = `<div class="grid kpis">
       <div class="card pad kpi"><div class="l">Solicitudes nuevas</div><div class="v">${s.solicitudes}</div></div>
@@ -3233,14 +3233,21 @@ function drawAds() {
     <div class="card tablewrap">${rows.length ? `<table class="wrap"><thead><tr><th>Anuncio</th><th>Anunciante</th><th>Formato y fechas</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>${rows.map(a => `<tr>
         <td><b>${esc(a.number)}</b>${a.is_test ? ' <span class="tag">prueba</span>' : ''}<br><span class="muted sm">${fmtDate(a.created_at)}</span></td>
         <td><b>${esc(a.advertiser)}</b><br><span class="muted sm">${esc(a.email || a.phone || '')}</span></td>
-        <td>${a.format ? esc(a.format_name || a.format) + '<br><span class="muted sm">' + esc((a.desde || '') + (a.hasta ? ' al ' + a.hasta : '')) + '</span>' : '<span class="muted">Sin cotizar</span>'}</td>
-        <td class="emp-num">${a.total ? esc(adMoney(a.total)) : '<span class="muted">—</span>'}</td>
-        <td>${adTag(a.status)}${a.reject_reason ? '<br><span class="sm" style="color:#d9534f">' + esc(a.reject_reason) + '</span>' : ''}</td>
+        <td>${a.format && (a.pkg_total || a.total) ? esc(a.formats_label || a.format_name || a.format) + '<br><span class="muted sm">' + esc((a.desde || '') + (a.hasta ? ' al ' + a.hasta : '')) + '</span>' : '<span class="muted">Sin cotizar</span>'}</td>
+        <td class="emp-num">${a.pkg_total || a.total ? esc(adMoney(a.pkg_total || a.total)) : '<span class="muted">—</span>'}</td>
+        <td>${adsStatusCell(a)}</td>
         <td class="actions"><button class="btn sm" data-ao="${esc(a.id)}">Abrir</button></td></tr>`).join('')}</tbody></table>`
       : '<div class="empty">Nada aquí todavía. Las solicitudes de /anunciate aparecen solas.</div>'}</div>`;
   body.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { ADS.filter = b.dataset.af; drawAds(); });
   body.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => adsOpen(b.dataset.ao));
   if ($('#adHook')) $('#adHook').onclick = adsConnModal;
+}
+
+function adsStatusCell(a) {
+  const items = a.items && a.items.length ? a.items : [a];
+  const same = items.every(x => x.status === items[0].status);
+  if (same) return adTag(items[0].status) + items.filter(x => x.reject_reason).map(x => '<br><span class="sm" style="color:#d9534f">' + esc(x.reject_reason) + '</span>').join('');
+  return items.map(x => '<div class="sm" style="margin:2px 0">' + esc(x.format_name || x.format) + ' ' + adTag(x.status) + '</div>').join('');
 }
 
 function adsReplace(ad) {
@@ -3263,137 +3270,182 @@ function adsNewModal() {
   }, 'Crear');
 }
 
-// Detalle: cotizar → cobrar → arte → en el sitio → informe
+// Detalle de una solicitud o paquete: cotizar (uno o varios formatos) → cobrar una vez → arte y estado de cada formato
 async function adsOpen(id) {
-  const ad = ADS.data.ads.find(a => a.id === id);
-  if (!ad) return;
-  const can = ADS.data.status.can_write, unpaid = ['solicitud', 'cotizado'].indexOf(ad.status) >= 0, closed = ['terminado', 'rechazado', 'perdido'].indexOf(ad.status) >= 0;
+  const p = ADS.data.ads.find(a => a.id === id || (a.items || []).some(x => x.id === id));
+  if (!p) return;
+  const items = p.items && p.items.length ? p.items : [p];
+  const can = ADS.data.status.can_write;
+  const unpaid = items.every(a => ['solicitud', 'cotizado'].indexOf(a.status) >= 0);
+  const total = p.pkg_total != null ? p.pkg_total : p.total;
+  const label = p.formats_label || p.format_name || p.format || '';
   const today = localDate(new Date());
-  const twoImg = ['inline', 'modal'].indexOf(ad.format) >= 0, needsTitle = ['native', 'email'].indexOf(ad.format) >= 0;
-  openModal(ad.number + ' · ' + ad.advertiser, `
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">${adTag(ad.status)}${ad.is_test ? '<span class="tag">pago de prueba</span>' : ''}${ad.renewed_from ? '<span class="tag">renovación</span>' : ''}</div>
-    <p class="muted sm" style="margin:0 0 10px">${esc([ad.contact_name, ad.email, ad.phone].filter(Boolean).join(' · '))}</p>
-    ${ad.request_note ? `<div class="card pad sm" style="white-space:pre-line;margin-bottom:12px">${esc(ad.request_note)}</div>` : ''}
+  const quoted = items.some(a => a.total);
+  const multi = items.length > 1;
+  openModal(p.number + ' · ' + p.advertiser, `
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">${adTag(p.status)}${multi ? '<span class="tag">paquete de ' + items.length + ' formatos</span>' : ''}${p.is_test ? '<span class="tag">pago de prueba</span>' : ''}${p.renewed_from ? '<span class="tag">renovación</span>' : ''}</div>
+    <p class="muted sm" style="margin:0 0 10px">${esc([p.contact_name, p.email, p.phone].filter(Boolean).join(' · '))}</p>
+    ${p.request_note ? `<div class="card pad sm" style="white-space:pre-line;margin-bottom:12px">${esc(p.request_note)}</div>` : ''}
 
     <h4 style="margin:12px 0 6px">1. Cotización</h4>
     ${unpaid && can ? `<form class="form" id="aqForm" autocomplete="off">
-        <div><label class="f" for="aqD">Desde *</label><input class="input" id="aqD" type="date" required min="${today}" value="${esc(ad.desde || today)}"></div>
-        <div><label class="f" for="aqH">Hasta *</label><input class="input" id="aqH" type="date" required min="${today}" value="${esc(ad.hasta || '')}"></div>
-        <div class="wide"><label class="f" for="aqF">Formato</label><select class="input" id="aqF"><option value="">Cargando tarifas del sitio…</option></select><div class="hint" id="aqInfo"></div></div>
-        <div><label class="f" for="aqQ">Cantidad (solo "por envío")</label><input class="input" id="aqQ" type="number" min="1" value="${esc(ad.quantity || 1)}"></div>
-        <div><label class="f" for="aqT">Total a cobrar (USD)</label><input class="input" id="aqT" type="number" min="0" step="0.01" value="${ad.total ? esc(ad.total) : ''}" placeholder="Se calcula solo"></div>
-        <div><label class="f" for="aqHd">Mostrar desde la hora (opcional)</label><input class="input" id="aqHd" type="number" min="0" max="23" value="${ad.hora_desde === '' || ad.hora_desde == null ? '' : esc(ad.hora_desde)}" placeholder="0–23"></div>
-        <div><label class="f" for="aqHh">Hasta la hora (opcional)</label><input class="input" id="aqHh" type="number" min="0" max="23" value="${ad.hora_hasta === '' || ad.hora_hasta == null ? '' : esc(ad.hora_hasta)}" placeholder="0–23"></div>
+        <div><label class="f" for="aqD">Desde *</label><input class="input" id="aqD" type="date" required min="${today}" value="${esc(p.desde || today)}"></div>
+        <div><label class="f" for="aqH">Hasta *</label><input class="input" id="aqH" type="date" required min="${today}" value="${esc(p.hasta || '')}"></div>
+        <fieldset class="wide" style="border:0;padding:0;margin:0"><legend class="f">Formatos <span class="muted sm">(elige uno o varios: se cobran juntos)</span></legend>
+          <div id="aqList" class="card" style="padding:4px 12px"><p class="muted sm">Cargando tarifas del sitio…</p></div></fieldset>
+        <div><label class="f" for="aqT">Total del paquete (USD)</label><input class="input" id="aqT" type="number" min="0" step="0.01" value="${quoted ? esc(total) : ''}" placeholder="Se calcula solo"><div class="hint" id="aqSum"></div></div>
+        <div></div>
+        <div><label class="f" for="aqHd">Mostrar desde la hora (opcional)</label><input class="input" id="aqHd" type="number" min="0" max="23" value="${p.hora_desde === '' || p.hora_desde == null ? '' : esc(p.hora_desde)}" placeholder="0–23"></div>
+        <div><label class="f" for="aqHh">Hasta la hora (opcional)</label><input class="input" id="aqHh" type="number" min="0" max="23" value="${p.hora_hasta === '' || p.hora_hasta == null ? '' : esc(p.hora_hasta)}" placeholder="0–23"></div>
         <div class="wide"><button class="btn" id="aqGo">Cotizar</button> <span class="err" id="aqErr" role="alert"></span></div>
       </form>` : ''}
-    <div id="aqRes">${ad.total ? `<p><b>${esc(ad.format_name || ad.format)}</b> ${esc(ad.size || '')} · del ${esc(ad.desde)} al ${esc(ad.hasta)} · ${esc(ad.quantity)} × ${esc(adMoney(ad.unit_price))} ${esc(ad.per ? 'por ' + ad.per : '')} = <b>${esc(adMoney(ad.total))}</b></p>` : '<p class="muted">Sin cotizar todavía.</p>'}</div>
+    <div id="aqRes">${quoted ? `<div class="tablewrap"><table class="wrap"><thead><tr><th>Formato</th><th>Fechas</th><th>Cantidad</th><th>Total</th></tr></thead><tbody>
+        ${items.map(a => `<tr><td><b>${esc(a.format_name || a.format)}</b> <span class="muted sm">${esc(a.size || '')}</span></td><td class="sm">${esc(a.desde)} al ${esc(a.hasta)}</td>
+          <td class="sm">${esc(a.quantity)} × ${esc(adMoney(a.unit_price))} ${esc(a.per ? 'por ' + a.per : '')}</td><td class="emp-num">${esc(adMoney(a.total))}</td></tr>`).join('')}
+        ${multi ? `<tr><td colspan="3"><b>Total del paquete</b></td><td class="emp-num"><b>${esc(adMoney(total))}</b></td></tr>` : ''}</tbody></table></div>` : '<p class="muted">Sin cotizar todavía.</p>'}</div>
 
     <h4 style="margin:16px 0 6px">2. Cobro</h4>
-    <div id="apBox">${ad.paid_at ? `<p>Pagado con <b>${esc(ad.paid_method || '')}</b> el ${fmtDate(ad.paid_at)}.</p>`
-      : unpaid && can ? `${ad.pay_url ? `<div class="card pad sm" style="word-break:break-all">${esc(ad.pay_url)}</div>
-            <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="apCopy">Copiar enlace</button>${ad.phone ? '<a class="btn sm" id="apWa" target="_blank" rel="noopener" style="text-decoration:none">Mandar por WhatsApp</a>' : ''}${ad.email ? '<a class="btn sm" id="apMail" style="text-decoration:none">Mandar por correo</a>' : ''}<button type="button" class="btn sm" id="apNew">Nuevo enlace</button></div>
-            <p class="muted sm">El enlace vence en 23 horas. Cuando paguen, tedeze lo marca como pagado solo.</p>`
-          : `<button type="button" class="btn primary" id="apMake" ${ad.total ? '' : 'disabled'}>Crear enlace de pago de Stripe</button>`}
-         <div style="margin-top:10px"><button type="button" class="btn sm" id="apManual" ${ad.total ? '' : 'disabled'}>Ya pagó por transferencia o en efectivo</button></div>` : '<p class="muted">Se cobra después de cotizar.</p>'}
+    <div id="apBox">${p.paid_at ? `<p>Pagado con <b>${esc(p.paid_method || '')}</b> el ${fmtDate(p.paid_at)} · ${esc(adMoney(total))}.</p>`
+      : unpaid && can ? `${p.pay_url ? `<div class="card pad sm" style="word-break:break-all">${esc(p.pay_url)}</div>
+            <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="apCopy">Copiar enlace</button>${p.phone ? '<a class="btn sm" id="apWa" target="_blank" rel="noopener" style="text-decoration:none">Mandar por WhatsApp</a>' : ''}${p.email ? '<a class="btn sm" id="apMail" style="text-decoration:none">Mandar por correo</a>' : ''}<button type="button" class="btn sm" id="apNew">Nuevo enlace</button></div>
+            <p class="muted sm">Un solo enlace por ${esc(adMoney(total))}${multi ? ' para los ' + items.length + ' formatos' : ''}. Vence en 23 horas. Cuando paguen, tedeze lo marca como pagado solo.</p>`
+          : `<button type="button" class="btn primary" id="apMake" ${quoted ? '' : 'disabled'}>Crear enlace de pago de Stripe${quoted ? ' · ' + esc(adMoney(total)) : ''}</button>`}
+         <div style="margin-top:10px"><button type="button" class="btn sm" id="apManual" ${quoted ? '' : 'disabled'}>Ya pagó por transferencia o en efectivo</button></div>` : '<p class="muted">Se cobra después de cotizar.</p>'}
       <span class="err" id="apErr" role="alert"></span></div>
 
-    <h4 style="margin:16px 0 6px">3. Arte del anuncio</h4>
-    ${can && !closed ? `<form class="form" id="acForm" autocomplete="off">
-        <div class="wide"><label class="f" for="acImg">Imagen ${ad.size ? '(' + esc(ad.size.split(' · ')[0]) + ')' : ''} ${ad.has_image ? '· ya hay una; sube otra solo para cambiarla' : '*'}</label><input class="input" id="acImg" type="file" accept="image/jpeg,image/png,image/webp"><div class="hint">JPG, PNG o WebP, hasta 1,4 MB, idealmente con la medida exacta del formato.</div></div>
-        ${ad.image_url ? `<div class="wide"><img src="${esc(ad.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid var(--line)"></div>` : ''}
-        ${twoImg ? `<div class="wide"><label class="f" for="acImgM">Imagen para celular (opcional)</label><input class="input" id="acImgM" type="file" accept="image/jpeg,image/png,image/webp"></div>` : ''}
-        <div class="wide"><label class="f" for="acLink">Enlace al que lleva el anuncio *</label><input class="input" id="acLink" type="url" placeholder="https://" value="${esc(ad.link || '')}"></div>
-        <div class="wide"><label class="f" for="acAlt">Texto alternativo</label><input class="input" id="acAlt" maxlength="200" value="${esc(ad.alt || '')}" placeholder="Ej. Café Las Nubes: 2x1 en diciembre"></div>
-        ${needsTitle ? `<div class="wide"><label class="f" for="acTit">Titular *</label><input class="input" id="acTit" maxlength="120" value="${esc(ad.titular || '')}"></div>
-          <div class="wide"><label class="f" for="acTxt">Texto corto</label><input class="input" id="acTxt" maxlength="300" value="${esc(ad.texto || '')}"></div>` : ''}
-        <div class="wide"><button class="btn" id="acGo">${ad.remote_id ? 'Guardar y mandar a revisión' : 'Guardar arte'}</button> <span class="err" id="acErr" role="alert"></span>
-          <div class="hint">${ad.remote_id ? 'Si cambias la imagen o el enlace, el anuncio vuelve a revisión en el sitio.' : ad.paid_at ? 'Al guardar, se crea en el sitio en revisión.' : 'Se crea en el sitio en cuanto paguen.'}</div></div>
-      </form>` : ad.image_url ? `<img src="${esc(ad.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:160px;border-radius:8px">` : '<p class="muted">Sin arte.</p>'}
+    <h4 style="margin:16px 0 6px">3. ${multi ? 'Arte y estado de cada formato' : 'Arte y estado en el sitio'}</h4>
+    ${quoted ? items.map((a, k) => adsItemCard(a, k, can, multi)).join('') : '<p class="muted">Primero cotiza: después subes el arte de cada formato.</p>'}
 
-    <h4 style="margin:16px 0 6px">4. En el sitio</h4>
-    <div id="asBox">${ad.remote_id ? `<p>Anuncio #${esc(ad.remote_id)} en el sitio · ${adTag(ad.status)}</p>${ad.reject_reason ? '<p style="color:#d9534f">Motivo del rechazo: ' + esc(ad.reject_reason) + '</p>' : ''}
-        ${ad.status === 'en_revision' ? '<p class="muted sm">Apruébalo en Noticias › Panel del sitio › Anuncios.</p>' : ''}`
-      : ad.paid_at ? '<p class="muted">Pagado, falta crearlo en el sitio.</p>' : '<p class="muted">Se crea en el sitio después del pago.</p>'}
-      <div class="prof-btns">
-        ${ad.remote_id ? '<button type="button" class="btn sm" id="asRef">Actualizar estado</button><button type="button" class="btn sm" id="asStats">Ver informe</button>' : ''}
-        ${can && ad.remote_id && ['activo', 'programado'].indexOf(ad.status) >= 0 ? '<button type="button" class="btn sm" id="asPause">Pausar</button>' : ''}
-        ${can && ad.remote_id && ad.status === 'pausado' ? '<button type="button" class="btn sm" id="asResume">Reanudar</button>' : ''}
-        ${can && ad.paid_at && !ad.remote_id && ad.has_image ? '<button type="button" class="btn sm primary" id="asSend">Crear en el sitio</button>' : ''}
-        ${can && ad.desde && !unpaid ? '<button type="button" class="btn sm" id="asRenew">Renovar</button>' : ''}
-        ${can && unpaid ? '<button type="button" class="btn sm" id="asLost">Marcar como perdida</button>' : ''}
-      </div>
-      <div id="asRes"></div><span class="err" id="asErr" role="alert"></span></div>`, null, null, true);
+    ${can && (p.desde && !unpaid || unpaid) ? `<div class="prof-btns" style="margin-top:14px">
+      ${p.desde && !unpaid ? `<button type="button" class="btn sm" id="asRenew">Renovar${multi ? ' el paquete' : ''}</button>` : ''}
+      ${unpaid ? '<button type="button" class="btn sm" id="asLost">Marcar como perdida</button>' : ''}</div><span class="err" id="pkErr" role="alert"></span>` : ''}`, null, null, true);
 
-  const reopen = a => { adsReplace(a); drawAds(); closeModal(true); setTimeout(() => adsOpen(a.id), 0); };
-  const guard = (sel, fn) => { const el = $(sel); if (!el) return; el.onclick = async ev => { ev.preventDefault(); el.disabled = true; try { await fn(); } catch (e) { const er = el.closest('#apBox,#asBox,form'); const box = er && er.querySelector('.err'); if (box) box.textContent = e.message; else toast(e.message, true); } el.disabled = false; }; };
+  const reopen = async () => { await adsReloadList(); closeModal(true); setTimeout(() => adsOpen(p.id), 0); };
+  const guard = (el, fn) => { if (!el) return; el.onclick = async ev => { ev.preventDefault(); el.disabled = true; try { await fn(); } catch (e) { const box = el.closest('[data-errbox]') || el.closest('#apBox,form'); const er = box && box.querySelector('.err'); if (er) er.textContent = e.message; else { const pk = $('#pkErr'); if (pk) pk.textContent = e.message; else toast(e.message, true); } } el.disabled = false; }; };
 
-  // Cotización
+  // Cotización con varios formatos
   if ($('#aqForm')) {
+    const chosen = {};
+    items.forEach(a => { if (a.format) chosen[a.format] = { quantity: a.quantity || 1 }; });
+    let list = [];
+    const timed = f => /semana|d[ií]a|mes/i.test(String(f.por || ''));
+    const days = () => { const d = $('#aqD').value, h = $('#aqH').value; return d && h && h >= d ? Math.round((new Date(h + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5) + 1 : 0; };
+    const qtyFor = f => { const n = days(), per = String(f.por || '').toLowerCase(); return /semana/.test(per) ? Math.ceil(n / 7) : /d[ií]a/.test(per) ? n : /mes/.test(per) ? Math.ceil(n / 30) : Math.max(1, Number((chosen[f.formato] || {}).quantity) || 1); };
+    const sum = () => {
+      const picked = list.filter(f => chosen[f.formato]);
+      const t = picked.reduce((s, f) => s + Number(f.precio_usd || 0) * qtyFor(f), 0);
+      $('#aqSum').textContent = picked.length ? picked.length + ' formato(s) · con la tarifa del sitio: ' + adMoney(t) + (days() ? '' : ' (elige las fechas)') : 'Elige al menos un formato.';
+    };
+    const drawList = () => {
+      $('#aqList').innerHTML = list.length ? list.map((f, k) => { const on = !!chosen[f.formato]; return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 0;${k ? 'border-top:1px solid var(--line)' : ''}">
+          <label style="display:flex;align-items:center;gap:10px;flex:1 1 320px;cursor:pointer;margin:0"><input type="checkbox" data-fmt="${esc(f.formato)}" ${on ? 'checked' : ''} style="width:18px;height:18px">
+            <span><b>${esc(f.nombre)}</b> <span class="muted sm">${esc(f.medida || '')}</span><br><span class="sm">${esc(adMoney(f.precio_usd))} por ${esc(f.por)}</span>
+            <span class="muted sm"> · ${f.anuncios_en_esas_fechas ? esc(f.anuncios_en_esas_fechas) + ' anuncio(s) ya en esas fechas: se turnan' : 'libre en esas fechas'}</span></span></label>
+          ${!timed(f) ? `<label class="sm" style="display:flex;align-items:center;gap:6px;margin:0" ${on ? '' : 'hidden'} data-qwrap="${esc(f.formato)}">Cantidad <input class="input" type="number" min="1" data-qty="${esc(f.formato)}" value="${esc((chosen[f.formato] || {}).quantity || 1)}" style="width:80px;padding:6px 8px"></label>` : ''}
+        </div>`; }).join('') : '<p class="muted sm">El sitio no tiene formatos para esas fechas.</p>';
+      $('#aqList').querySelectorAll('[data-fmt]').forEach(c => c.onchange = () => {
+        const k = c.dataset.fmt;
+        if (c.checked) chosen[k] = chosen[k] || { quantity: 1 }; else delete chosen[k];
+        const w = $('#aqList').querySelector('[data-qwrap="' + CSS.escape(k) + '"]'); if (w) w.hidden = !c.checked;
+        $('#aqT').value = ''; sum();
+      });
+      $('#aqList').querySelectorAll('[data-qty]').forEach(i => i.oninput = () => { chosen[i.dataset.qty] = { quantity: i.value }; $('#aqT').value = ''; sum(); });
+      sum();
+    };
     const loadF = async () => {
       const d = $('#aqD').value, h = $('#aqH').value || d;
-      try {
-        const list = await api('apiAdsFormats', S.token, { desde: d, hasta: h });
-        ADS.formats = list;
-        $('#aqF').innerHTML = list.map(f => `<option value="${esc(f.formato)}" ${f.formato === (ad.format || '') ? 'selected' : ''}>${esc(f.nombre)} · ${esc(f.medida)} · ${esc(adMoney(f.precio_usd))} por ${esc(f.por)}</option>`).join('');
-        const info = () => { const f = list.find(x => x.formato === $('#aqF').value); $('#aqInfo').textContent = f ? [f.nota ? String(f.nota).replace(/\.?$/, '.') : '', f.anuncios_en_esas_fechas ? f.anuncios_en_esas_fechas + ' anuncio(s) ya en esas fechas: se turnan.' : 'Sin otros anuncios en esas fechas.'].filter(Boolean).join(' ') : ''; };
-        $('#aqF').onchange = info; info();
-      } catch (e) { $('#aqF').innerHTML = '<option value="">No se pudieron leer las tarifas</option>'; $('#aqErr').textContent = e.message; }
+      try { list = await api('apiAdsFormats', S.token, { desde: d, hasta: h }); ADS.formats = list; drawList(); }
+      catch (e) { $('#aqList').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
     };
     $('#aqD').onchange = loadF; $('#aqH').onchange = loadF; loadF();
-    guard('#aqGo', async () => {
+    guard($('#aqGo'), async () => {
       if (!$('#aqForm').reportValidity()) throw new Error('Revisa las fechas.');
-      const r = await api('apiAdsQuote', S.token, ad.id, { format: $('#aqF').value, desde: $('#aqD').value, hasta: $('#aqH').value, quantity: $('#aqQ').value, total: $('#aqT').value,
+      const order = list.filter(f => chosen[f.formato]).map(f => f.formato);
+      const first = items[0] && items[0].format && chosen[items[0].format] ? [items[0].format] : [];
+      const fmts = first.concat(order.filter(f => first.indexOf(f) < 0)).map(f => ({ format: f, quantity: (chosen[f] || {}).quantity || 1 }));
+      if (!fmts.length) throw new Error('Elige al menos un formato.');
+      const r = await api('apiAdsQuote', S.token, p.id, { formats: fmts, desde: $('#aqD').value, hasta: $('#aqH').value, total: $('#aqT').value,
         hora_desde: $('#aqHd').value, hora_hasta: $('#aqHh').value });
-      toast('Cotización lista: ' + adMoney(r.ad.total)); reopen(r.ad);
+      toast('Cotización lista: ' + adMoney(r.total)); await reopen();
     });
   }
-  // Cobro
-  guard('#apMake', async () => { reopen(await api('apiAdsPayLink', S.token, ad.id)); toast('Enlace de pago creado'); });
-  guard('#apNew', async () => { reopen(await api('apiAdsPayLink', S.token, ad.id)); toast('Enlace nuevo creado'); });
-  if ($('#apCopy')) $('#apCopy').onclick = async () => { try { await navigator.clipboard.writeText(ad.pay_url); toast('Enlace copiado'); } catch (e) { toast('Copia el enlace de arriba', true); } };
-  const msg = 'Hola ' + (ad.contact_name || '') + ', aquí está el enlace para pagar tu anuncio (' + (ad.format_name || ad.format) + ', del ' + ad.desde + ' al ' + ad.hasta + ', ' + adMoney(ad.total) + '): ' + ad.pay_url;
-  if ($('#apWa')) $('#apWa').href = 'https:\/\/wa.me/' + String(ad.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
-  if ($('#apMail')) $('#apMail').href = 'mailto:' + encodeURIComponent(ad.email) + '?subject=' + encodeURIComponent('Pago de tu anuncio ' + ad.number) + '&body=' + encodeURIComponent(msg);
+  // Cobro (uno para todo el paquete)
+  guard($('#apMake'), async () => { await api('apiAdsPayLink', S.token, p.id); toast('Enlace de pago creado'); await reopen(); });
+  guard($('#apNew'), async () => { await api('apiAdsPayLink', S.token, p.id); toast('Enlace nuevo creado'); await reopen(); });
+  if ($('#apCopy')) $('#apCopy').onclick = async () => { try { await navigator.clipboard.writeText(p.pay_url); toast('Enlace copiado'); } catch (e) { toast('Copia el enlace de arriba', true); } };
+  const msg = 'Hola ' + (p.contact_name || '') + ', aquí está el enlace para pagar tu publicidad (' + label + ', del ' + p.desde + ' al ' + p.hasta + ', ' + adMoney(total) + '): ' + p.pay_url;
+  if ($('#apWa')) $('#apWa').href = 'https:\/\/wa.me/' + String(p.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+  if ($('#apMail')) $('#apMail').href = 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent('Pago de tu publicidad ' + p.number) + '&body=' + encodeURIComponent(msg);
   if ($('#apManual')) $('#apManual').onclick = () => { closeModal(true); setTimeout(() => openModal('Marcar como pagado', `<form class="form" id="mpForm">
       <div><label class="f" for="mpM">Cómo pagó</label><select class="input" id="mpM"><option>Transferencia</option><option>Efectivo</option><option>Zelle</option><option>Otro</option></select></div>
       <div><label class="f" for="mpR">Referencia (opcional)</label><input class="input" id="mpR" maxlength="120"></div>
-      <p class="muted sm wide">Total: <b>${esc(adMoney(ad.total))}</b>. ${ad.has_image ? 'Al confirmar, el anuncio se crea en el sitio en revisión.' : 'Después sube el arte para crearlo en el sitio.'}</p></form>`, async () => {
-      reopen(await api('apiAdsMarkPaid', S.token, ad.id, { method: $('#mpM').value, reference: $('#mpR').value })); toast('Marcado como pagado');
+      <p class="muted sm wide">Total: <b>${esc(adMoney(total))}</b>${multi ? ' por ' + items.length + ' formatos' : ''}. Cada formato que ya tenga su arte se crea en el sitio en revisión; los demás, cuando subas su arte.</p></form>`, async () => {
+      await api('apiAdsMarkPaid', S.token, p.id, { method: $('#mpM').value, reference: $('#mpR').value }); toast('Marcado como pagado'); await reopen();
     }, 'Confirmar pago'), 0); };
-  // Arte
+  // Cada formato: arte, envío y seguimiento
   const readImg = input => new Promise((ok, no) => {
     const f = input && input.files && input.files[0];
     if (!f) return ok(null);
     if (f.size > 1.4 * 1024 * 1024) return no(new Error('La imagen pesa más de 1,4 MB, el máximo del sitio.'));
     const r = new FileReader(); r.onload = () => ok({ mime: f.type, data: String(r.result) }); r.onerror = () => no(new Error('No pude leer la imagen.')); r.readAsDataURL(f);
   });
-  guard('#acGo', async () => {
-    const img = await readImg($('#acImg')), imgM = await readImg($('#acImgM'));
-    const r = await api('apiAdsCreative', S.token, ad.id, { image: img, image_mobile: imgM, link: $('#acLink').value, alt: $('#acAlt').value,
-      titular: $('#acTit') ? $('#acTit').value : undefined, texto: $('#acTxt') ? $('#acTxt').value : undefined });
-    toast(r.remote_id ? (r.status === 'en_revision' ? 'Enviado al sitio: en revisión' : 'Guardado') : 'Arte guardado'); reopen(r);
+  items.forEach((a, k) => {
+    const q = s => $('#ai' + k + s);
+    guard(q('Go'), async () => {
+      const img = await readImg(q('Img')), imgM = await readImg(q('ImgM'));
+      const r = await api('apiAdsCreative', S.token, a.id, { image: img, image_mobile: imgM, link: q('Link').value, alt: q('Alt').value,
+        titular: q('Tit') ? q('Tit').value : undefined, texto: q('Txt') ? q('Txt').value : undefined });
+      toast(r.remote_id ? (r.status === 'en_revision' ? 'Enviado al sitio: en revisión' : 'Guardado') : 'Arte guardado'); await reopen();
+    });
+    guard(q('Ref'), async () => { await api('apiAdsRefresh', S.token, a.id); await reopen(); });
+    guard(q('Pause'), async () => { await api('apiAdsPause', S.token, a.id, { pausar: true }); toast('Anuncio pausado'); await reopen(); });
+    guard(q('Resume'), async () => { await api('apiAdsPause', S.token, a.id, { pausar: false }); toast('Anuncio reanudado'); await reopen(); });
+    guard(q('Send'), async () => { await api('apiAdsSend', S.token, a.id); toast('Creado en el sitio: en revisión'); await reopen(); });
+    guard(q('Stats'), async () => {
+      const r = await api('apiAdsStats', S.token, a.id, {});
+      const t = r.total;
+      q('Res').innerHTML = `<div class="grid kpis" style="margin-top:10px">
+          <div class="card pad kpi"><div class="l">Vistas</div><div class="v">${t.vistas.toLocaleString('es')}</div></div>
+          <div class="card pad kpi"><div class="l">Clics</div><div class="v">${t.clics.toLocaleString('es')}</div></div>
+          <div class="card pad kpi"><div class="l">Clics por cada 100 vistas</div><div class="v">${esc(String(t.ctr_pct))}%</div></div></div>
+        ${r.dias.length ? `<div class="tablewrap"><table><thead><tr><th>Día</th><th>Vistas</th><th>Clics</th></tr></thead><tbody>${r.dias.map(x => `<tr><td>${esc(x.dia)}</td><td class="emp-num">${x.vistas.toLocaleString('es')}</td><td class="emp-num">${x.clics.toLocaleString('es')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="ai${k}CopyRep">Copiar informe para el cliente</button></div>`;
+      q('CopyRep').onclick = async () => {
+        const txt = 'Informe de tu anuncio ' + a.number + ' (' + (a.format_name || a.format) + ')\nDel ' + r.desde + ' al ' + r.hasta + '\nVistas: ' + t.vistas.toLocaleString('es') + '\nClics: ' + t.clics.toLocaleString('es') + '\nClics por cada 100 vistas: ' + t.ctr_pct + '%\n\n¿Quieres renovarlo para el siguiente periodo?';
+        try { await navigator.clipboard.writeText(txt); toast('Informe copiado'); } catch (e) { toast('No se pudo copiar', true); }
+      };
+    });
   });
-  // En el sitio
-  guard('#asRef', async () => { reopen(await api('apiAdsRefresh', S.token, ad.id)); });
-  guard('#asPause', async () => { reopen(await api('apiAdsPause', S.token, ad.id, { pausar: true })); toast('Anuncio pausado'); });
-  guard('#asResume', async () => { reopen(await api('apiAdsPause', S.token, ad.id, { pausar: false })); toast('Anuncio reanudado'); });
-  guard('#asSend', async () => { reopen(await api('apiAdsSend', S.token, ad.id)); toast('Creado en el sitio: en revisión'); });
-  guard('#asRenew', async () => { const n = await api('apiAdsRenew', S.token, ad.id); toast('Renovación ' + n.number + ' creada: cotízala'); reopen(n); });
-  guard('#asLost', async () => { reopen(await api('apiAdsLost', S.token, ad.id, { notas: '' })); toast('Marcada como perdida'); });
-  guard('#asStats', async () => {
-    const r = await api('apiAdsStats', S.token, ad.id, {});
-    const t = r.total;
-    $('#asRes').innerHTML = `<div class="grid kpis" style="margin-top:10px">
-        <div class="card pad kpi"><div class="l">Vistas</div><div class="v">${t.vistas.toLocaleString('es')}</div></div>
-        <div class="card pad kpi"><div class="l">Clics</div><div class="v">${t.clics.toLocaleString('es')}</div></div>
-        <div class="card pad kpi"><div class="l">Clics por cada 100 vistas</div><div class="v">${esc(String(t.ctr_pct))}%</div></div></div>
-      ${r.dias.length ? `<div class="tablewrap"><table><thead><tr><th>Día</th><th>Vistas</th><th>Clics</th></tr></thead><tbody>${r.dias.map(x => `<tr><td>${esc(x.dia)}</td><td class="emp-num">${x.vistas.toLocaleString('es')}</td><td class="emp-num">${x.clics.toLocaleString('es')}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <div class="prof-btns" style="margin-top:8px"><button type="button" class="btn sm" id="asCopyRep">Copiar informe para el cliente</button></div>`;
-    $('#asCopyRep').onclick = async () => {
-      const txt = 'Informe de tu anuncio ' + ad.number + ' (' + (ad.format_name || ad.format) + ')\nDel ' + r.desde + ' al ' + r.hasta + '\nVistas: ' + t.vistas.toLocaleString('es') + '\nClics: ' + t.clics.toLocaleString('es') + '\nClics por cada 100 vistas: ' + t.ctr_pct + '%\n\n¿Quieres renovarlo para el siguiente periodo?';
-      try { await navigator.clipboard.writeText(txt); toast('Informe copiado'); } catch (e) { toast('No se pudo copiar', true); }
-    };
-  });
+  guard($('#asRenew'), async () => { const n = await api('apiAdsRenew', S.token, p.id); toast('Renovación ' + n.number + ' creada: cotízala'); await adsReloadList(); closeModal(true); setTimeout(() => adsOpen(n.id), 0); });
+  guard($('#asLost'), async () => { await api('apiAdsLost', S.token, p.id, { notas: '' }); toast('Marcada como perdida'); await reopen(); });
+}
+
+function adsItemCard(a, k, can, multi) {
+  const closed = ['terminado', 'rechazado', 'perdido'].indexOf(a.status) >= 0;
+  const twoImg = ['inline', 'modal'].indexOf(a.format) >= 0, needsTitle = ['native', 'email'].indexOf(a.format) >= 0;
+  const id = s => 'ai' + k + s;
+  return `<div class="card pad" data-errbox style="margin-bottom:12px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px"><b>${multi ? esc(a.number) + ' · ' : ''}${esc(a.format_name || a.format)}</b><span class="muted sm">${esc(a.size || '')}</span>${adTag(a.status)}</div>
+    ${can && !closed ? `<form class="form" autocomplete="off">
+        <div class="wide"><label class="f" for="${id('Img')}">Imagen ${a.has_image ? '· ya hay una; sube otra solo para cambiarla' : '*'}</label><input class="input" id="${id('Img')}" type="file" accept="image/jpeg,image/png,image/webp"><div class="hint">JPG, PNG o WebP, hasta 1,4 MB${a.size ? ', idealmente de ' + esc(a.size.split(' · ')[0]) : ''}.</div></div>
+        ${a.image_url ? `<div class="wide"><img src="${esc(a.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--line)"></div>` : ''}
+        ${twoImg ? `<div class="wide"><label class="f" for="${id('ImgM')}">Imagen para celular (opcional)</label><input class="input" id="${id('ImgM')}" type="file" accept="image/jpeg,image/png,image/webp"></div>` : ''}
+        <div class="wide"><label class="f" for="${id('Link')}">Enlace al que lleva el anuncio *</label><input class="input" id="${id('Link')}" type="url" placeholder="https://" value="${esc(a.link || '')}"></div>
+        <div class="wide"><label class="f" for="${id('Alt')}">Texto alternativo</label><input class="input" id="${id('Alt')}" maxlength="200" value="${esc(a.alt || '')}" placeholder="Ej. ${esc(a.advertiser)}: oferta de diciembre"></div>
+        ${needsTitle ? `<div class="wide"><label class="f" for="${id('Tit')}">Titular *</label><input class="input" id="${id('Tit')}" maxlength="120" value="${esc(a.titular || '')}"></div>
+          <div class="wide"><label class="f" for="${id('Txt')}">Texto corto</label><input class="input" id="${id('Txt')}" maxlength="300" value="${esc(a.texto || '')}"></div>` : ''}
+        <div class="wide"><button class="btn" id="${id('Go')}">${a.remote_id ? 'Guardar y mandar a revisión' : 'Guardar arte'}</button> <span class="err" role="alert"></span>
+          <div class="hint">${a.remote_id ? 'Si cambias la imagen o el enlace, el anuncio vuelve a revisión en el sitio.' : a.paid_at ? 'Al guardar, se crea en el sitio en revisión.' : 'Se crea en el sitio en cuanto paguen.'}</div></div>
+      </form>` : a.image_url ? `<img src="${esc(a.image_url)}" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:140px;border-radius:8px">` : ''}
+    <div style="margin-top:8px">${a.remote_id ? `<p class="sm" style="margin:0 0 6px">Anuncio #${esc(a.remote_id)} en el sitio${a.status === 'en_revision' ? ' · apruébalo en Noticias › Panel del sitio › Anuncios' : ''}</p>${a.reject_reason ? '<p class="sm" style="color:#d9534f;margin:0 0 6px">Motivo del rechazo: ' + esc(a.reject_reason) + '</p>' : ''}`
+      : a.paid_at ? '<p class="muted sm" style="margin:0 0 6px">Pagado, falta crearlo en el sitio.</p>' : ''}
+      <div class="prof-btns">
+        ${a.remote_id ? `<button type="button" class="btn sm" id="${id('Ref')}">Actualizar estado</button><button type="button" class="btn sm" id="${id('Stats')}">Ver informe</button>` : ''}
+        ${can && a.remote_id && ['activo', 'programado'].indexOf(a.status) >= 0 ? `<button type="button" class="btn sm" id="${id('Pause')}">Pausar</button>` : ''}
+        ${can && a.remote_id && a.status === 'pausado' ? `<button type="button" class="btn sm" id="${id('Resume')}">Reanudar</button>` : ''}
+        ${can && a.paid_at && !a.remote_id && a.has_image ? `<button type="button" class="btn sm primary" id="${id('Send')}">Crear en el sitio</button>` : ''}
+      </div><div id="${id('Res')}"></div></div>
+  </div>`;
 }
 
 function adsConnModal() {
